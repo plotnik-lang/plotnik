@@ -72,6 +72,6 @@ fi
 
 step 'Cache workspace Rust dependencies' cargo fetch --locked
 step 'Cache generated-code test dependencies' cargo fetch --locked \
-    --manifest-path crates/tests/codegen/rust/Cargo.toml
+    --manifest-path engine/tests/codegen/rust/Cargo.toml
 
 printf '\nPlotnik Rust development dependencies are ready.\n'

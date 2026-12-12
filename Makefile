@@ -2,7 +2,7 @@
 
 BENCH ?= vm
 CODEGEN_TARGET_DIR ?= $(if $(strip $(CARGO_TARGET_DIR)),$(abspath $(CARGO_TARGET_DIR)),$(CURDIR)/target)
-CODEGEN_RUST_DIR := $(CURDIR)/crates/tests/codegen/rust
+CODEGEN_RUST_DIR := $(CURDIR)/engine/tests/codegen/rust
 CODEGEN_RUST_MANIFEST := $(CODEGEN_RUST_DIR)/Cargo.toml
 CODEGEN_RUST_TESTS := $(CODEGEN_RUST_DIR)/tests
 

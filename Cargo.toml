@@ -1,14 +1,14 @@
 [workspace]
 resolver = "2"
-default-members = ["crates/cli"]
+default-members = ["engine/cli"]
 members = [
-    "crates/plotnik",
-    "crates/cli",
-    "crates/compiler",
-    "crates/macros",
-    "crates/runtime",
-    "crates/tests",
-    "crates/tests/grammars/groups",
+    "engine/plotnik",
+    "engine/cli",
+    "engine/compiler",
+    "engine/macros",
+    "engine/runtime",
+    "engine/tests",
+    "engine/tests/grammars/groups",
 ]
 [workspace.package]
 version = "0.4.0"
@@ -17,8 +17,8 @@ repository = "https://github.com/plotnik-lang/plotnik"
 edition = "2024"
 
 [workspace.dependencies]
-plotnik-compiler = { path = "crates/compiler", version = "0.4.0" }
-plotnik-runtime = { path = "crates/runtime", version = "0.4.0" }
+plotnik-compiler = { path = "engine/compiler", version = "0.4.0" }
+plotnik-runtime = { path = "engine/runtime", version = "0.4.0" }
 
 [workspace.lints.clippy]
 unwrap_used = "deny"

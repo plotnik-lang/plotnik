@@ -63,7 +63,7 @@ Before commit: `make fmt`
 # Project structure
 
 ```
-crates/
+engine/
   plotnik/                     # facade: query! + rt + tree_sitter re-exports
   macros/                      # proc-macro shell: args, grammar resolution, expansion
   cli/
@@ -82,7 +82,6 @@ crates/
     src/core/                  # grammar metadata, node-kind database, interner
     src/vm/                    # runtime engine, backtracking, materialization
   runtime/                     # shared runtime engine (VM + generated matchers)
-  web/                         # unpublished browser/WASM bindings
   tests/
     codegen/rust/              # isolated generated-code test workspace
     tests/                     # snapshot tests
@@ -92,7 +91,8 @@ crates/
       03-analyze/
       04-emit/
       06-vm/
-docs/                          # query language reference and bytecode specification
+langs/                         # one directory per language or language family
+docs/                          # query language, bytecode and PST specifications
 ```
 
 Pipeline:

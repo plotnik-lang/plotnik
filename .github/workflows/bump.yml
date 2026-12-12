@@ -56,17 +56,17 @@ jobs:
           tomato set workspace.package.version "$next" Cargo.toml
           tomato set workspace.dependencies.plotnik-compiler.version "$next" Cargo.toml
           tomato set workspace.dependencies.plotnik-runtime.version "$next" Cargo.toml
-          tomato set dependencies.plotnik-compiler.version "$next" crates/cli/Cargo.toml
-          tomato set dependencies.plotnik-compiler.version "$next" crates/macros/Cargo.toml
-          tomato set dependencies.plotnik-runtime.version "$next" crates/macros/Cargo.toml
-          tomato set dependencies.plotnik-macros.version "$next" crates/plotnik/Cargo.toml
-          tomato set dependencies.plotnik-runtime.version "$next" crates/plotnik/Cargo.toml
-          tomato set dependencies.plotnik-runtime.version "$next" crates/compiler/Cargo.toml
+          tomato set dependencies.plotnik-compiler.version "$next" engine/cli/Cargo.toml
+          tomato set dependencies.plotnik-compiler.version "$next" engine/macros/Cargo.toml
+          tomato set dependencies.plotnik-runtime.version "$next" engine/macros/Cargo.toml
+          tomato set dependencies.plotnik-macros.version "$next" engine/plotnik/Cargo.toml
+          tomato set dependencies.plotnik-runtime.version "$next" engine/plotnik/Cargo.toml
+          tomato set dependencies.plotnik-runtime.version "$next" engine/compiler/Cargo.toml
 
       - name: Update lockfile
         run: |
           cargo check --workspace
-          cargo check --manifest-path crates/tests/codegen/rust/Cargo.toml
+          cargo check --manifest-path engine/tests/codegen/rust/Cargo.toml
 
       - name: Create PR
         env:
@@ -79,11 +79,11 @@ jobs:
           git add \
             Cargo.toml \
             Cargo.lock \
-            crates/cli/Cargo.toml \
-            crates/compiler/Cargo.toml \
-            crates/macros/Cargo.toml \
-            crates/plotnik/Cargo.toml \
-            crates/tests/codegen/rust/Cargo.lock
+            engine/cli/Cargo.toml \
+            engine/compiler/Cargo.toml \
+            engine/macros/Cargo.toml \
+            engine/plotnik/Cargo.toml \
+            engine/tests/codegen/rust/Cargo.lock
           git commit -m "chore: Bump version to \`$next\`"
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}"
           git push -u origin "bump/v$next"
