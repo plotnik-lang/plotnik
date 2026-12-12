@@ -64,6 +64,7 @@ Before commit: `make fmt`
 
 ```
 crates/
+  extscan/                     # shared Tree-sitter external scanner interface
   plotnik/                     # facade: query! + rt + tree_sitter re-exports
   macros/                      # proc-macro shell: args, grammar resolution, expansion
   cli/
