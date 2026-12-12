@@ -6,7 +6,9 @@ use rowan::NodeOrToken;
 
 use crate::compiler::analyze::refs::DefinitionGraph;
 use crate::compiler::ids::DefId;
-use crate::compiler::parse::ast::{Capture, DefRef};
+use crate::compiler::parse::ast::{
+    Capture, DefRef, MissingArg, NamedNodePattern, NodePredicate, PredicateValue,
+};
 use crate::compiler::parse::{self as ast, SyntaxNode};
 use crate::compiler::source::{SourceKind, SourceMap};
 use crate::core::Interner;
@@ -184,39 +186,20 @@ impl<W: Write> AstWriter<'_, W> {
             None => writeln!(self.w, "{}Def", prefix)?,
         }
 
-        let Some(body) = def.body() else {
-            return Ok(());
-        };
-        self.format_pattern(&body, depth + 1)
+        self.format_tree_children(def.syntax(), depth + 1)
     }
 
     fn format_pattern(&mut self, pattern: &ast::Pattern, depth: usize) -> std::fmt::Result {
         let prefix = indent(depth);
 
         match pattern {
-            ast::Pattern::NamedNodePattern(n) => {
-                if n.is_any() {
-                    writeln!(self.w, "{}NamedNode (any)", prefix)?;
-                } else {
-                    let node_kind = n.kind_token().map(|tok| tok.text().to_string());
-                    match node_kind {
-                        Some(ty) => writeln!(self.w, "{}NamedNode {}", prefix, ty)?,
-                        None => writeln!(self.w, "{}NamedNode", prefix)?,
-                    }
-                }
-                self.format_tree_children(n.syntax(), depth + 1)?;
-            }
+            ast::Pattern::NamedNodePattern(n) => self.format_named_node(n, depth)?,
             ast::Pattern::DefRef(r) => {
                 let name = r.name().map(|t| t.text().to_string()).unwrap_or_default();
                 writeln!(self.w, "{}Ref {}", prefix, name)?;
             }
             ast::Pattern::AnonymousNodePattern(node) => {
-                writeln!(
-                    self.w,
-                    "{}AnonymousNode \"{}\"",
-                    prefix,
-                    node.value().text()
-                )?;
+                writeln!(self.w, "{}AnonymousNode {:?}", prefix, node.value().text())?;
             }
             ast::Pattern::NodeWildcard(_) => {
                 writeln!(self.w, "{}NodeWildcard", prefix)?;
@@ -251,6 +234,39 @@ impl<W: Write> AstWriter<'_, W> {
             }
         }
         Ok(())
+    }
+
+    fn format_named_node(&mut self, node: &NamedNodePattern, depth: usize) -> std::fmt::Result {
+        write!(self.w, "{}NamedNode", indent(depth))?;
+        if node.is_any() {
+            write!(self.w, " (any)")?;
+        } else if node.kind_token().is_some() {
+            write!(self.w, " {}", node.selector_name())?;
+        }
+        match node.missing_arg() {
+            Some(MissingArg::Named(kind)) => write!(self.w, " {}", kind.text())?,
+            Some(MissingArg::Anonymous(value)) => write!(self.w, " {:?}", value.text())?,
+            None => {}
+        }
+        writeln!(self.w)?;
+
+        if let Some(predicate) = node.predicate() {
+            self.format_predicate(&predicate, depth + 1)?;
+        }
+        self.format_tree_children(node.syntax(), depth + 1)
+    }
+
+    fn format_predicate(&mut self, predicate: &NodePredicate, depth: usize) -> std::fmt::Result {
+        let operator = predicate.operator_token();
+        write!(self.w, "{}Predicate {}", indent(depth), operator.text())?;
+        match predicate.value() {
+            Some(PredicateValue::String(value)) => write!(self.w, " {:?}", value.text())?,
+            Some(PredicateValue::Regex(regex)) => {
+                write!(self.w, " Regex {:?}", regex.syntax().text().to_string())?
+            }
+            None => {}
+        }
+        writeln!(self.w)
     }
 
     fn format_capture(&mut self, capture: &Capture, depth: usize) -> std::fmt::Result {

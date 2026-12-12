@@ -4,3 +4,4 @@ Q = (identifier $= "_id")
 Root
   Def Q
     NamedNode identifier
+      Predicate $= "_id"

@@ -4,3 +4,4 @@ Q = (identifier =~ /^[A-Z]/)
 Root
   Def Q
     NamedNode identifier
+      Predicate =~ Regex "/^[A-Z]/"

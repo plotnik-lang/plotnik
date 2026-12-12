@@ -5,4 +5,5 @@ Root
   Def Q
     CapturedPattern
       NamedNode identifier
+        Predicate == "foo"
       Capture @id

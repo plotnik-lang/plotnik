@@ -4,5 +4,6 @@ Q = (literal/string == "#value") @value
 Root
   Def Q
     CapturedPattern
-      NamedNode literal
+      NamedNode literal/string
+        Predicate == "#value"
       Capture @value

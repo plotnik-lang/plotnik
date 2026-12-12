@@ -4,5 +4,6 @@ Q = (pair == "entry" key: (identifier))
 Root
   Def Q
     NamedNode pair
+      Predicate == "entry"
       FieldPattern key:
         NamedNode identifier

@@ -1,0 +1,8 @@
+Q = {'a"
+      AnonymousNode "b'}
+---------------------- AST -----------------------
+# query.ptk
+Root
+  Def Q
+    Seq
+      AnonymousNode "a\"\n      AnonymousNode \"b"

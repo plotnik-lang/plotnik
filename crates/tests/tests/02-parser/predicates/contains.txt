@@ -4,3 +4,4 @@ Q = (identifier *= "test")
 Root
   Def Q
     NamedNode identifier
+      Predicate *= "test"

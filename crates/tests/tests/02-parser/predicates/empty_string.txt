@@ -1,0 +1,7 @@
+Q = (identifier == '')
+---------------------- AST -----------------------
+# query.ptk
+Root
+  Def Q
+    NamedNode identifier
+      Predicate == ""

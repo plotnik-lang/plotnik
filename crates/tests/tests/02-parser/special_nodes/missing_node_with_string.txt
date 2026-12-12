@@ -3,4 +3,4 @@ Q = (MISSING ";")
 # query.ptk
 Root
   Def Q
-    NamedNode MISSING
+    NamedNode MISSING ";"

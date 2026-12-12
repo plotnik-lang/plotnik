@@ -4,3 +4,4 @@ Q = (identifier != "bar")
 Root
   Def Q
     NamedNode identifier
+      Predicate != "bar"

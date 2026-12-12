@@ -7,5 +7,5 @@ Q = {
 Root
   Def Q
     Seq
-      NamedNode MISSING
+      NamedNode MISSING ";"
       NamedNode identifier

@@ -3,4 +3,4 @@ Q = "\""
 # query.ptk
 Root
   Def Q
-    AnonymousNode "\""
+    AnonymousNode "\\\""

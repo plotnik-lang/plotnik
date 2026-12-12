@@ -3,4 +3,4 @@ Q = (MISSING identifier)
 # query.ptk
 Root
   Def Q
-    NamedNode MISSING
+    NamedNode MISSING identifier

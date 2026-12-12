@@ -8,7 +8,7 @@ Root
         QuantifiedPattern *
           Alternation
             Alternative
-              NamedNode literal
+              NamedNode literal/number
             Alternative
-              NamedNode literal
+              NamedNode literal/string
         Capture @values

@@ -4,3 +4,4 @@ Q = (comment =~ /a\/b/)
 Root
   Def Q
     NamedNode comment
+      Predicate =~ Regex "/a\\/b/"

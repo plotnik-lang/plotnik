@@ -3,7 +3,7 @@ Q=(expression/call name:(identifier)@name (arguments)@args)
 # query.ptk
 Root
   Def Q
-    NamedNode expression
+    NamedNode expression/call
       CapturedPattern
         FieldPattern name:
           NamedNode identifier

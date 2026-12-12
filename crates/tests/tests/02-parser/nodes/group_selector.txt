@@ -3,4 +3,4 @@ Q = (literal/number)
 # query.ptk
 Root
   Def Q
-    NamedNode literal
+    NamedNode literal/number

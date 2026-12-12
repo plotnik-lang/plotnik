@@ -4,4 +4,4 @@ Q = (MISSING identifier)?
 Root
   Def Q
     QuantifiedPattern ?
-      NamedNode MISSING
+      NamedNode MISSING identifier

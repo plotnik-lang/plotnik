@@ -1,0 +1,12 @@
+First = .
+Exact = .!
+Absent = -name
+---------------------- AST -----------------------
+# query.ptk
+Root
+  Def First
+    .
+  Def Exact
+    .!
+  Def Absent
+    NegatedField -name

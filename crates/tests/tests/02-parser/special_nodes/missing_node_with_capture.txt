@@ -4,5 +4,5 @@ Q = (MISSING ";") @missing_semi
 Root
   Def Q
     CapturedPattern
-      NamedNode MISSING
+      NamedNode MISSING ";"
       Capture @missing_semi
