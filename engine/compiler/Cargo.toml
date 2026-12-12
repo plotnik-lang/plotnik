@@ -3,12 +3,7 @@ name = "plotnik-compiler"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository.workspace = true
-description = "Typed query language for Tree-sitter syntax trees"
-documentation = "https://docs.rs/plotnik-compiler"
-readme = "../../README.md"
-keywords = ["tree-sitter", "query", "syntax-tree", "parser"]
-categories = ["parsing", "development-tools"]
+publish = false
 
 [lints]
 workspace = true
@@ -20,7 +15,7 @@ crc32fast = "1.4"
 indexmap = { version = "2", features = ["serde"] }
 log = "0.4"
 logos = "0.16.0"
-plotnik-runtime = { path = "../runtime", version = "0.4.0", default-features = false }
+plotnik-runtime = { path = "../runtime", default-features = false }
 regex-automata = { version = "0.4", features = ["dfa-search"] }
 regex-syntax = "0.8"
 rowan = "0.16.1"

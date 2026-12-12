@@ -13,12 +13,11 @@ members = [
 [workspace.package]
 version = "0.4.0"
 license = "Apache-2.0"
-repository = "https://github.com/plotnik-lang/plotnik"
 edition = "2024"
 
 [workspace.dependencies]
-plotnik-compiler = { path = "engine/compiler", version = "0.4.0" }
-plotnik-runtime = { path = "engine/runtime", version = "0.4.0" }
+plotnik-compiler = { path = "engine/compiler" }
+plotnik-runtime = { path = "engine/runtime" }
 
 [workspace.lints.clippy]
 unwrap_used = "deny"
