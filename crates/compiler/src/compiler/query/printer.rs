@@ -11,62 +11,25 @@ use crate::compiler::parse::{self as ast, SyntaxNode};
 use crate::compiler::source::{SourceKind, SourceMap};
 use crate::core::Interner;
 
-use super::Query;
+use super::{ParsedQuery, Query};
 
 fn indent(level: usize) -> String {
     "  ".repeat(level)
 }
 
-pub(crate) struct QueryPrinter<'q> {
-    query: &'q Query,
-    cst: bool,
-    trivia: bool,
-    definitions: bool,
+pub(super) enum SyntaxDump {
+    Ast,
+    Cst { trivia: bool },
 }
 
-impl<'q> QueryPrinter<'q> {
-    pub(crate) fn new(query: &'q Query) -> Self {
-        Self {
-            query,
-            cst: false,
-            trivia: false,
-            definitions: false,
-        }
-    }
-
-    pub(crate) fn cst(mut self, value: bool) -> Self {
-        self.cst = value;
-        self
-    }
-
-    pub(crate) fn with_trivia(mut self, value: bool) -> Self {
-        self.trivia = value;
-        self
-    }
-
-    pub(crate) fn definitions_only(mut self, value: bool) -> Self {
-        self.definitions = value;
-        self
-    }
-
-    pub(crate) fn dump(&self) -> String {
-        let mut out = String::new();
-        self.format(&mut out).expect("String write never fails");
-        out
-    }
-
-    pub(crate) fn format(&self, w: &mut impl Write) -> std::fmt::Result {
-        if self.definitions {
-            return self.format_definitions(w);
-        }
-
-        let source_map = self.query.source_map();
-        let ast_map = self.query.ast_map();
+impl ParsedQuery {
+    pub(super) fn format_syntax(&self, kind: SyntaxDump, w: &mut impl Write) -> std::fmt::Result {
+        let source_map = self.source_map();
         let show_headers = self.should_show_headers(source_map);
         let mut first = true;
 
         for source in source_map.iter() {
-            let Some(root) = ast_map.get(&source.id) else {
+            let Some(root) = self.syntax_root(source.id) else {
                 continue;
             };
 
@@ -77,11 +40,10 @@ impl<'q> QueryPrinter<'q> {
                 writeln!(w, "# {}", source.kind.display_name())?;
             }
 
-            let mut writer = AstWriter::new(self, w);
-            if self.cst {
-                writer.format_cst(root.syntax(), 0)?;
-            } else {
-                writer.format_root(root)?;
+            let mut writer = AstWriter { w };
+            match kind {
+                SyntaxDump::Ast => writer.format_root(root)?,
+                SyntaxDump::Cst { trivia } => writer.format_cst(root, 0, trivia)?,
             }
 
             first = false;
@@ -97,9 +59,11 @@ impl<'q> QueryPrinter<'q> {
                 .next()
                 .is_some_and(|s| !matches!(s.kind, SourceKind::Inline))
     }
+}
 
-    fn format_definitions(&self, w: &mut impl Write) -> std::fmt::Result {
-        let Some(analysis) = self.query.analysis() else {
+impl Query {
+    pub(super) fn format_definitions(&self, w: &mut impl Write) -> std::fmt::Result {
+        let Some(analysis) = self.analysis() else {
             return Ok(());
         };
         if analysis.definitions.ids_in_declaration_order().is_empty() {
@@ -171,26 +135,21 @@ impl<'w, 'a, W: Write> DefinitionWriter<'w, 'a, W> {
     }
 }
 
-struct AstWriter<'p, 'q, W> {
-    printer: &'p QueryPrinter<'q>,
-    w: &'p mut W,
+struct AstWriter<'a, W> {
+    w: &'a mut W,
 }
 
-impl<'p, 'q, W: Write> AstWriter<'p, 'q, W> {
-    fn new(printer: &'p QueryPrinter<'q>, w: &'p mut W) -> Self {
-        Self { printer, w }
-    }
-
-    fn format_cst(&mut self, node: &SyntaxNode, depth: usize) -> std::fmt::Result {
+impl<W: Write> AstWriter<'_, W> {
+    fn format_cst(&mut self, node: &SyntaxNode, depth: usize, trivia: bool) -> std::fmt::Result {
         let prefix = indent(depth);
 
         writeln!(self.w, "{}{:?}", prefix, node.kind())?;
 
         for child in node.children_with_tokens() {
             match child {
-                NodeOrToken::Node(n) => self.format_cst(&n, depth + 1)?,
+                NodeOrToken::Node(n) => self.format_cst(&n, depth + 1, trivia)?,
                 NodeOrToken::Token(t) => {
-                    if !self.printer.trivia && t.kind().is_trivia() {
+                    if !trivia && t.kind().is_trivia() {
                         continue;
                     }
                     let child_prefix = indent(depth + 1);
@@ -201,7 +160,13 @@ impl<'p, 'q, W: Write> AstWriter<'p, 'q, W> {
         Ok(())
     }
 
-    fn format_root(&mut self, root: &ast::Root) -> std::fmt::Result {
+    fn format_root(&mut self, root: &SyntaxNode) -> std::fmt::Result {
+        if root.kind() == ast::SyntaxKind::ExpressionRoot {
+            writeln!(self.w, "Expression")?;
+            return self.format_tree_children(root, 1);
+        }
+
+        let root = ast::Root::cast(root.clone()).expect("module source has a Root");
         writeln!(self.w, "Root")?;
 
         for def in root.defs() {
@@ -367,11 +332,5 @@ impl<'p, 'q, W: Write> AstWriter<'p, 'q, W> {
             return Ok(());
         };
         self.format_pattern(&body, depth + 1)
-    }
-}
-
-impl Query {
-    pub(crate) fn printer(&self) -> QueryPrinter<'_> {
-        QueryPrinter::new(self)
     }
 }

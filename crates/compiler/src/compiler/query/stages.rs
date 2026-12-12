@@ -27,7 +27,7 @@ use crate::compiler::emit::{
 use crate::compiler::lower::ir::SemanticNfa;
 use crate::compiler::lower::spans::assign_spans;
 use crate::compiler::lower::{LowerInput, lower_semantic, pack_lowered};
-use crate::compiler::parse::{Parser, Root, lex, parse_lossless};
+use crate::compiler::parse::{Parser, Root, SyntaxNode, lex, parse_lossless};
 use crate::core::grammar::Grammar;
 use crate::core::{Colors, Interner};
 
@@ -114,9 +114,15 @@ impl QueryBuilder {
         self.parse()?.analyze()
     }
 
-    pub(crate) fn parse(self) -> crate::compiler::QueryResult<QueryParsed> {
+    pub fn parse(self) -> crate::compiler::QueryResult<ParsedQuery> {
         let (unit, diagnostics) = self.input.admit_static(None)?;
         unit.parse(diagnostics)
+    }
+
+    pub fn parse_dynamic(self, language: &str) -> crate::compiler::QueryResult<ParsedQuery> {
+        self.input
+            .admit_execution(language)?
+            .parse(Diagnostics::new())
     }
 
     /// Compile against the caller's selected grammar, validating language tags.
@@ -129,9 +135,7 @@ impl QueryBuilder {
     /// Invalid grouping tags are ignored, not query syntax or semantic errors.
     /// All eligible named entrypoints and the optional expression are retained.
     pub fn compile_dynamic(self, grammar: &Grammar) -> crate::compiler::QueryResult<CompiledQuery> {
-        self.input
-            .admit_execution(grammar.name())?
-            .parse(Diagnostics::new())?
+        self.parse_dynamic(grammar.name())?
             .analyze()?
             .bind(grammar)
             .compile()
@@ -144,7 +148,7 @@ impl QueryBuilder {
 }
 
 impl CompilationUnit {
-    fn parse(self, mut diag: Diagnostics) -> crate::compiler::QueryResult<QueryParsed> {
+    fn parse(self, mut diag: Diagnostics) -> crate::compiler::QueryResult<ParsedQuery> {
         let mut ast = IndexMap::new();
 
         for &id in self.modules.keys() {
@@ -173,7 +177,7 @@ impl CompilationUnit {
             None
         };
 
-        Ok(QueryParsed {
+        Ok(ParsedQuery {
             input: self,
             diag,
             ast_map: ast,
@@ -183,15 +187,15 @@ impl CompilationUnit {
 }
 
 #[derive(Debug)]
-pub(crate) struct QueryParsed {
+pub struct ParsedQuery {
     input: CompilationUnit,
     ast_map: AstMap,
     diag: Diagnostics,
     expression: Option<Located<crate::compiler::parse::ast::Expression>>,
 }
 
-impl QueryParsed {
-    pub(crate) fn analyze(mut self) -> crate::compiler::QueryResult<Query> {
+impl ParsedQuery {
+    pub fn analyze(mut self) -> crate::compiler::QueryResult<Query> {
         let Some(validated) = validate_ast(ShapeValidationInput {
             source_map: &self.input.source_map,
             ast_map: &self.ast_map,
@@ -293,16 +297,22 @@ impl QueryParsed {
         Ok(Query::analyzed(self, analysis))
     }
 
-    pub(crate) fn source_map(&self) -> &SourceMap {
+    pub fn source_map(&self) -> &SourceMap {
         &self.input.source_map
     }
 
-    pub(crate) fn diagnostics(&self) -> &Diagnostics {
+    pub fn diagnostics(&self) -> &Diagnostics {
         &self.diag
     }
 
-    pub(crate) fn ast_map(&self) -> &AstMap {
-        &self.ast_map
+    pub(super) fn syntax_root(&self, id: SourceId) -> Option<&SyntaxNode> {
+        if let Some(expression) = &self.expression
+            && expression.source() == id
+        {
+            return Some(expression.node().syntax());
+        }
+
+        self.ast_map.get(&id).map(Root::syntax)
     }
 
     pub(crate) fn definition_names(&self) -> impl Iterator<Item = String> + '_ {
@@ -315,12 +325,12 @@ impl QueryParsed {
 }
 
 pub struct Query {
-    parsed: QueryParsed,
+    pub(super) parsed: ParsedQuery,
     analysis: Option<Analysis>,
 }
 
 pub(crate) struct AnalyzedQuery {
-    parsed: QueryParsed,
+    parsed: ParsedQuery,
     analysis: Analysis,
 }
 
@@ -333,14 +343,14 @@ pub(super) struct Analysis {
 }
 
 impl Query {
-    fn analyzed(parsed: QueryParsed, analysis: Analysis) -> Self {
+    fn analyzed(parsed: ParsedQuery, analysis: Analysis) -> Self {
         Self {
             parsed,
             analysis: Some(analysis),
         }
     }
 
-    fn parsed_only(parsed: QueryParsed) -> Self {
+    fn parsed_only(parsed: ParsedQuery) -> Self {
         assert!(
             parsed.diag.has_errors(),
             "query analysis produced no artifacts and no diagnostic; an early analysis exit must \
@@ -366,10 +376,6 @@ impl Query {
 
     pub fn diagnostics(&self) -> &Diagnostics {
         self.parsed.diagnostics()
-    }
-
-    pub(crate) fn ast_map(&self) -> &AstMap {
-        self.parsed.ast_map()
     }
 
     pub fn definition_names(&self) -> impl Iterator<Item = String> + '_ {

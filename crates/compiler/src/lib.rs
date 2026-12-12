@@ -53,9 +53,9 @@ pub use crate::compiler::{
     RustTypesOutput, Severity, Span,
 };
 pub use crate::compiler::{
-    CompiledQuery, GrammarDeclaration, GrammarDeclarationError, InputKind, Query, QueryBuilder,
-    QueryToken, Source, SourceCollection, SourceId, SourceKind, SourceMap, SourcePath,
-    format_query, parse_grammar_declaration, parse_input_kind, tokenize,
+    CompiledQuery, GrammarDeclaration, GrammarDeclarationError, InputKind, ParsedQuery, Query,
+    QueryBuilder, QueryToken, Source, SourceCollection, SourceId, SourceKind, SourceMap,
+    SourcePath, format_query, parse_grammar_declaration, parse_input_kind, tokenize,
 };
 
 #[cfg(feature = "vm")]
