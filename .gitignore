@@ -11,8 +11,8 @@ target
 
 docs/tmp
 tmp/
-/engine/tests/codegen/rust/tests/
-/engine/tests/codegen/rust/tests.pending-*/
+/crates/tests/codegen/rust/tests/
+/crates/tests/codegen/rust/tests.pending-*/
 
 PRODUCT.md
 .impeccable/

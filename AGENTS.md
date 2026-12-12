@@ -63,7 +63,7 @@ Before commit: `make fmt`
 # Project structure
 
 ```
-engine/
+crates/
   plotnik/                     # facade: query! + rt + tree_sitter re-exports
   macros/                      # proc-macro shell: args, grammar resolution, expansion
   cli/
