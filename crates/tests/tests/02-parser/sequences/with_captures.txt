@@ -2,31 +2,6 @@ Q = {
   (comment)* @comments
   (function) @fn
 }
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    Sequence
-      BraceOpen "{"
-      CapturedPattern
-        Quantifier
-          NamedNode
-            ParenOpen "("
-            Id "comment"
-            ParenClose ")"
-          Star "*"
-        Capture
-          CaptureToken "@comments"
-      CapturedPattern
-        NamedNode
-          ParenOpen "("
-          Id "function"
-          ParenClose ")"
-        Capture
-          CaptureToken "@fn"
-      BraceClose "}"
 ---------------------- AST -----------------------
 # query.ptk
 Root

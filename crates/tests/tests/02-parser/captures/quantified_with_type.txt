@@ -1,22 +1,4 @@
 Q = (statement)+ @stmts :: Statement
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    CapturedPattern
-      Quantifier
-        NamedNode
-          ParenOpen "("
-          Id "statement"
-          ParenClose ")"
-        Plus "+"
-      Capture
-        CaptureToken "@stmts"
-        CaptureType
-          DoubleColon "::"
-          Id "Statement"
 ---------------------- AST -----------------------
 # query.ptk
 Root

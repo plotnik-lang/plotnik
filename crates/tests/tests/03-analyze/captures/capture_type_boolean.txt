@@ -12,3 +12,5 @@ help: use `:: bool`
 1 + Q = (a) @x :: bool
   |
 help: write `:: text`, `:: bool`, or a PascalCase custom capture type
+------------------ DEFINITIONS -------------------
+Q

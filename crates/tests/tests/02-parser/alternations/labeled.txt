@@ -2,29 +2,6 @@ Q = [
   Ident: (identifier)
   Num: (number)
 ]
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    Alternation
-      BracketOpen "["
-      Alternative
-        Id "Ident"
-        Colon ":"
-        NamedNode
-          ParenOpen "("
-          Id "identifier"
-          ParenClose ")"
-      Alternative
-        Id "Num"
-        Colon ":"
-        NamedNode
-          ParenOpen "("
-          Id "number"
-          ParenClose ")"
-      BracketClose "]"
 ---------------------- AST -----------------------
 # query.ptk
 Root

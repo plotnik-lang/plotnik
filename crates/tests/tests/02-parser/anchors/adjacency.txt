@@ -3,32 +3,6 @@ Q = (dotted_name
   .
   (identifier) @b
 )
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "dotted_name"
-      CapturedPattern
-        NamedNode
-          ParenOpen "("
-          Id "identifier"
-          ParenClose ")"
-        Capture
-          CaptureToken "@a"
-      Anchor
-        Dot "."
-      CapturedPattern
-        NamedNode
-          ParenOpen "("
-          Id "identifier"
-          ParenClose ")"
-        Capture
-          CaptureToken "@b"
-      ParenClose ")"
 ---------------------- AST -----------------------
 # query.ptk
 Root

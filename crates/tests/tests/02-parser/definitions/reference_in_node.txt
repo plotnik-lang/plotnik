@@ -1,26 +1,5 @@
 Expr = (identifier)
 Q = (call (Expr))
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Expr"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "identifier"
-      ParenClose ")"
-  Def
-    Id "Q"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "call"
-      DefRef
-        ParenOpen "("
-        Id "Expr"
-        ParenClose ")"
-      ParenClose ")"
 ---------------------- AST -----------------------
 # query.ptk
 Root

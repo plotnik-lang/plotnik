@@ -2,26 +2,6 @@ Q = {
   (MISSING ";")
   (identifier)
 }
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    Sequence
-      BraceOpen "{"
-      NamedNode
-        ParenOpen "("
-        KwMissing "MISSING"
-        DoubleQuote "\""
-        StringContent ";"
-        DoubleQuote "\""
-        ParenClose ")"
-      NamedNode
-        ParenOpen "("
-        Id "identifier"
-        ParenClose ")"
-      BraceClose "}"
 ---------------------- AST -----------------------
 # query.ptk
 Root

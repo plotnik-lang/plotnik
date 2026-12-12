@@ -1,21 +1,4 @@
 Q = (call (arguments) @_args)
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "call"
-      CapturedPattern
-        NamedNode
-          ParenOpen "("
-          Id "arguments"
-          ParenClose ")"
-        Capture
-          DiscardToken "@_args"
-      ParenClose ")"
 ---------------------- AST -----------------------
 # query.ptk
 Root

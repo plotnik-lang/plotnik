@@ -2,35 +2,6 @@ Q = {
   (a) @a
   (b) @b
 } @seq :: MySequence
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    CapturedPattern
-      Sequence
-        BraceOpen "{"
-        CapturedPattern
-          NamedNode
-            ParenOpen "("
-            Id "a"
-            ParenClose ")"
-          Capture
-            CaptureToken "@a"
-        CapturedPattern
-          NamedNode
-            ParenOpen "("
-            Id "b"
-            ParenClose ")"
-          Capture
-            CaptureToken "@b"
-        BraceClose "}"
-      Capture
-        CaptureToken "@seq"
-        CaptureType
-          DoubleColon "::"
-          Id "MySequence"
 ---------------------- AST -----------------------
 # query.ptk
 Root

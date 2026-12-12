@@ -1,31 +1,5 @@
 Item = (identifier)
 Q = (list (Item)* @items)
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Item"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "identifier"
-      ParenClose ")"
-  Def
-    Id "Q"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "list"
-      CapturedPattern
-        Quantifier
-          DefRef
-            ParenOpen "("
-            Id "Item"
-            ParenClose ")"
-          Star "*"
-        Capture
-          CaptureToken "@items"
-      ParenClose ")"
 ---------------------- AST -----------------------
 # query.ptk
 Root

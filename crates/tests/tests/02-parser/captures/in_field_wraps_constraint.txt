@@ -1,24 +1,4 @@
 Q = (call function: (identifier) @func)
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "call"
-      CapturedPattern
-        Field
-          Id "function"
-          Colon ":"
-          NamedNode
-            ParenOpen "("
-            Id "identifier"
-            ParenClose ")"
-        Capture
-          CaptureToken "@func"
-      ParenClose ")"
 ---------------------- AST -----------------------
 # query.ptk
 Root

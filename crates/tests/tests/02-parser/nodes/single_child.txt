@@ -1,18 +1,4 @@
 Q = (foo (bar))
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "foo"
-      NamedNode
-        ParenOpen "("
-        Id "bar"
-        ParenClose ")"
-      ParenClose ")"
 ---------------------- AST -----------------------
 # query.ptk
 Root

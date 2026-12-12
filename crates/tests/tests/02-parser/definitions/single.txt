@@ -1,14 +1,4 @@
 Expr = (identifier)
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Expr"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "identifier"
-      ParenClose ")"
 ---------------------- AST -----------------------
 # query.ptk
 Root

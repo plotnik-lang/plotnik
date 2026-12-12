@@ -1,26 +1,4 @@
 Q = (a (b (c (d))))
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "a"
-      NamedNode
-        ParenOpen "("
-        Id "b"
-        NamedNode
-          ParenOpen "("
-          Id "c"
-          NamedNode
-            ParenOpen "("
-            Id "d"
-            ParenClose ")"
-          ParenClose ")"
-        ParenClose ")"
-      ParenClose ")"
 ---------------------- AST -----------------------
 # query.ptk
 Root

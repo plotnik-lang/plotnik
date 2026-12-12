@@ -18,9 +18,3 @@ Root
         Id "arguments"
         ParenClose ")"
       ParenClose ")"
----------------------- AST -----------------------
-# query.ptk
-Root
-  Def Q
-    NamedNode call
-      NamedNode arguments

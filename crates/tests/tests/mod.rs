@@ -21,29 +21,20 @@
 //!
 //! Section rules are centered in 50 columns, such as `----- DIAGNOSTICS -----`.
 //! Loose padding (`--- INPUT (index.ts) ---`) is accepted and normalized by
-//! `make shot`. It also formats query modules, but preserves bare expressions.
+//! `make shot`. It formats query modules except in parser fixtures and preserves
+//! bare expressions.
 //! The stage directory selects the generated sections:
 //!
-//! | dir          | sections                                                                     |
-//! | ------------ | ---------------------------------------------------------------------------- |
-//! | `02-parser`  | cst, ast                                                                     |
-//! | `03-analyze` | definitions                                                                  |
-//! | `04-emit/bytecode` | nfa, bytecode                                                         |
-//! | `04-emit/types` | rust types (serde impls under a `serde/` folder)                        |
-//! | `04-emit/rust/module` | generated Rust matcher module                                      |
-//! | `06-vm`      | output, inspection if enabled, bytecode, trace (requires input)             |
+//! | dir                   | sections                                               |
+//! | --------------------- | ------------------------------------------------------ |
+//! | `02-parser`           | AST, or CST with trivia under `trivia/`                 |
+//! | `03-analyze`          | DEFINITIONS, including partial definitions on errors    |
+//! | `04-emit/bytecode`    | NFA, BYTECODE                                          |
+//! | `04-emit/types`       | RUST (serde impls under `serde/`)                      |
+//! | `04-emit/rust/module` | MATCHER                                                |
+//! | `06-vm`               | OUTPUT, optional INSPECTION, BYTECODE and trace        |
 //!
-//! Compile-stage snapshots under an `inspection/` folder compile with
-//! `BytecodeConfig::inspection(BytecodeInspection::Spans)`.
-//!
-//! The `DIAGNOSTICS` section renders whenever the query produces warnings or errors.
-//! Errors are terminal for the compile stages (bytecode/rust/trace/output
-//! are suppressed); for `02-parser` they suppress cst/ast too, matching the recovery
-//! tests. Warnings coexist with the normal sections.
-//!
-//! The `02-parser/trivia` folder renders its CST with trivia (whitespace/comments)
-//! included — that attachment is exactly what those snapshots pin; every other
-//! parser snapshot omits trivia for a leaner tree.
+//! Warnings add `DIAGNOSTICS` before the result.
 //!
 //! Run:   `cargo test -p plotnik-tests --test snapshots`
 //! Accept: `SHOT=1 cargo test -p plotnik-tests --test snapshots` (also wired into `make shot`)
@@ -75,14 +66,14 @@ use tree_sitter::{Language as TsLanguage, Parser as TsParser, Tree};
 use plotnik_compiler::bytecode::{Entrypoint, Module, dump as dump_bytecode};
 use plotnik_compiler::grammar::{Grammar, raw::RawGrammar};
 use plotnik_compiler::{
-    BytecodeConfig, BytecodeInspection, Colors, CompiledQuery, InputKind, PrintTracer,
+    BytecodeConfig, BytecodeInspection, Colors, CompiledQuery, Diagnostics, InputKind, PrintTracer,
     QueryBuilder, RuntimeError, RustCodegenConfig, SourceCollection, SourceMap, SourcePath,
     TraceRecorder, VM, Verbosity, extract_result_provenance, materialize_verified,
 };
 use plotnik_tests::snapshot::{Fixture, Language, Section};
 use support::snapshots::{
-    GeneratedOutput, GeneratedSection, InspectionPolicy, SectionKind, SerdePolicy, Snapshot,
-    SnapshotKind, SnapshotMode, TriviaPolicy, VmMode, snapshot,
+    FrontendMode, GeneratedOutput, GeneratedSection, InspectionPolicy, SectionKind, SerdePolicy,
+    Snapshot, SnapshotKind, SnapshotMode, VmMode, snapshot,
 };
 
 mod support;
@@ -164,20 +155,20 @@ fn check(snapshot: &Snapshot, mode: SnapshotMode) -> Result<(), String> {
 fn parse_snapshot(raw: &str, kind: SnapshotKind, name: &str) -> Result<Fixture, String> {
     let fixture = Fixture::parse(raw)?;
     if fixture.grammar().is_some()
-        && matches!(
-            kind,
-            SnapshotKind::Parser { .. } | SnapshotKind::Analyze | SnapshotKind::Vm { .. }
-        )
+        && matches!(kind, SnapshotKind::Frontend(_) | SnapshotKind::Vm { .. })
     {
         return Err("GRAMMAR is only supported in compiler snapshots".into());
     }
     if fixture.kind == Some(InputKind::Expression)
         && !matches!(
             kind,
-            SnapshotKind::Vm { .. } | SnapshotKind::Bytecode { .. }
+            SnapshotKind::Frontend(_) | SnapshotKind::Vm { .. } | SnapshotKind::Bytecode { .. }
         )
     {
-        return Err("expression fixtures require bytecode compilation or execution".into());
+        return Err(
+            "expression fixtures require parsing, analysis, bytecode compilation or execution"
+                .into(),
+        );
     }
     validate_generated_headers(kind, name, &fixture.generated)?;
     Ok(fixture)
@@ -212,52 +203,63 @@ fn validate_generated_headers(
 
 fn render(kind: SnapshotKind, input: &Fixture) -> Result<Vec<GeneratedSection>, String> {
     let sections = match kind {
-        SnapshotKind::Parser { trivia } => {
-            render_frontend(input.collection().0, FrontendMode::Parser(trivia))?
-        }
-        SnapshotKind::Analyze => render_frontend(input.collection().0, FrontendMode::Analyze)?,
+        SnapshotKind::Frontend(mode) => render_frontend(input, mode)?,
         compile => render_compile(compile, input)?,
     };
     Ok(GeneratedOutput::validate(kind, sections)?.into_sections())
 }
 
-enum FrontendMode {
-    Parser(TriviaPolicy),
-    Analyze,
-}
-
-fn render_frontend(
-    sources: SourceCollection,
-    kind: FrontendMode,
-) -> Result<Vec<GeneratedSection>, String> {
-    let analyzed = QueryBuilder::from_sources(sources)
-        .analyze()
-        .expect("query parsing should not exhaust fuel");
-    let diagnostics = analyzed.diagnostics();
-    let has_errors = diagnostics.has_errors();
-
-    let mut out = Vec::new();
-    if has_errors || diagnostics.has_warnings() {
-        out.push(GeneratedSection::new(
-            SectionKind::Diagnostics,
-            diagnostics.render(analyzed.source_map()),
-        ));
+fn render_frontend(input: &Fixture, mode: FrontendMode) -> Result<Vec<GeneratedSection>, String> {
+    let (sources, expression) = input.collection();
+    let builder = QueryBuilder::from_sources(sources);
+    let parsed = match expression {
+        Some(expression) if input.program().is_some() => builder
+            .with_expression(expression)
+            .parse_dynamic(input.language().name()),
+        Some(expression) => builder.with_expression(expression).parse(),
+        None => builder.parse(),
     }
-    match kind {
-        FrontendMode::Parser(trivia) if !has_errors => {
-            let cst = analyzed.dump_cst_with_trivia(matches!(trivia, TriviaPolicy::Include));
-            out.push(GeneratedSection::new(SectionKind::Cst, cst));
-            out.push(GeneratedSection::new(SectionKind::Ast, analyzed.dump_ast()));
-        }
-        FrontendMode::Parser(_) => {}
-        FrontendMode::Analyze => {
-            out.push(GeneratedSection::new(
-                SectionKind::Definitions,
-                analyzed.dump_definitions(),
+    .map_err(|error| error.to_string())?;
+    if matches!(mode, FrontendMode::Definitions) {
+        if parsed.diagnostics().has_errors() {
+            return Err(format!(
+                "03-analyze snapshots must parse; move parse errors to 02-parser:\n{}",
+                parsed.diagnostics().render(parsed.source_map())
             ));
         }
+        let analyzed = parsed.analyze().map_err(|error| error.to_string())?;
+        let mut out = render_diagnostics(analyzed.diagnostics(), analyzed.source_map());
+        out.push(GeneratedSection::new(
+            SectionKind::Definitions,
+            analyzed.dump_definitions(),
+        ));
+        return Ok(out);
+    }
+
+    let mut out = render_diagnostics(parsed.diagnostics(), parsed.source_map());
+    if parsed.diagnostics().has_errors() {
+        return Ok(out);
+    }
+
+    if matches!(mode, FrontendMode::Trivia) {
+        out.push(GeneratedSection::new(
+            SectionKind::Cst,
+            parsed.dump_cst_with_trivia(true),
+        ));
+    } else {
+        out.push(GeneratedSection::new(SectionKind::Ast, parsed.dump_ast()));
     }
     Ok(out)
+}
+
+fn render_diagnostics(diagnostics: &Diagnostics, sources: &SourceMap) -> Vec<GeneratedSection> {
+    if !diagnostics.has_errors() && !diagnostics.has_warnings() {
+        return Vec::new();
+    }
+    vec![GeneratedSection::new(
+        SectionKind::Diagnostics,
+        diagnostics.render(sources),
+    )]
 }
 
 fn render_compile(kind: SnapshotKind, parsed: &Fixture) -> Result<Vec<GeneratedSection>, String> {
@@ -290,20 +292,10 @@ fn render_compiled(
     input: Option<&Section>,
 ) -> Result<Vec<GeneratedSection>, String> {
     let diagnostics = compiled.diagnostics();
-    let mut out = Vec::new();
+    let mut out = render_diagnostics(diagnostics, compiled.source_map());
     if diagnostics.has_errors() {
-        out.push(GeneratedSection::new(
-            SectionKind::Diagnostics,
-            diagnostics.render(compiled.source_map()),
-        ));
         return Ok(out);
     }
-    let diag = diagnostics.has_warnings().then(|| {
-        GeneratedSection::new(
-            SectionKind::Diagnostics,
-            diagnostics.render(compiled.source_map()),
-        )
-    });
 
     match kind {
         SnapshotKind::Bytecode { inspection, .. } => {
@@ -311,13 +303,10 @@ fn render_compiled(
             let module = emission
                 .artifact()
                 .expect("valid query should emit a bytecode module");
-            out.extend(diag);
-            if emission.diagnostics().has_warnings() {
-                out.push(GeneratedSection::new(
-                    SectionKind::Diagnostics,
-                    emission.diagnostics().render(compiled.source_map()),
-                ));
-            }
+            out.extend(render_diagnostics(
+                emission.diagnostics(),
+                compiled.source_map(),
+            ));
             let nfa = compiled
                 .dump_nfa(Colors::new(false))
                 .expect("valid query should compile to a module");
@@ -328,7 +317,6 @@ fn render_compiled(
             ));
         }
         SnapshotKind::Types { serde, .. } => {
-            out.extend(diag);
             let rust_config = RustCodegenConfig::new().serde(matches!(serde, SerdePolicy::Include));
             let rust = compiled
                 .emit_types(rust_config)
@@ -339,7 +327,6 @@ fn render_compiled(
             out.push(GeneratedSection::new(SectionKind::Rust, rust));
         }
         SnapshotKind::Matcher { .. } => {
-            out.extend(diag);
             let matcher = compiled
                 .emit(RustCodegenConfig::new())
                 .expect("Rust module emission answers")
@@ -374,16 +361,13 @@ fn render_compiled(
                 source: &input.body,
                 mode,
             };
-            out.extend(diag);
-            if emission.diagnostics().has_warnings() {
-                out.push(GeneratedSection::new(
-                    SectionKind::Diagnostics,
-                    emission.diagnostics().render(compiled.source_map()),
-                ));
-            }
+            out.extend(render_diagnostics(
+                emission.diagnostics(),
+                compiled.source_map(),
+            ));
             out.extend(render_vm(scenario)?);
         }
-        SnapshotKind::Parser { .. } | SnapshotKind::Analyze => {
+        SnapshotKind::Frontend(_) => {
             unreachable!("frontend snapshots do not reach compilation")
         }
     }

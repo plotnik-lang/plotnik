@@ -1,9 +1,5 @@
 //  @ 	javascript 	
------------------- DIAGNOSTICS -------------------
-error: query defines nothing
- --> query.ptk:1:1
-  |
-1 | //  @     javascript     
-  | ^^^^^^^^^^^^^^^^^^^^^^^^^
-  |
-help: add a definition, e.g. `Q = (identifier) @id`
+---------------------- CST -----------------------
+# query.ptk
+Root
+  LineComment "//  @ \tjavascript \t"

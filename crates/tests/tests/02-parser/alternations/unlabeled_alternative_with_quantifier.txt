@@ -2,30 +2,6 @@ Q = [
   (identifier)
   (string)* @strings
 ]
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    Alternation
-      BracketOpen "["
-      Alternative
-        NamedNode
-          ParenOpen "("
-          Id "identifier"
-          ParenClose ")"
-      Alternative
-        CapturedPattern
-          Quantifier
-            NamedNode
-              ParenOpen "("
-              Id "string"
-              ParenClose ")"
-            Star "*"
-          Capture
-            CaptureToken "@strings"
-      BracketClose "]"
 ---------------------- AST -----------------------
 # query.ptk
 Root

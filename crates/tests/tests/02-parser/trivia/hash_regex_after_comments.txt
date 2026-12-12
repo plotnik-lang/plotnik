@@ -65,12 +65,3 @@ Root
         Regex
           RegexLiteral "/#semi/"
       ParenClose ")"
----------------------- AST -----------------------
-# query.ptk
-Root
-  Def Q
-    NamedNode identifier
-  Def R
-    NamedNode identifier
-  Def S
-    NamedNode identifier

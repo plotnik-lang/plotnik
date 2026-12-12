@@ -5,45 +5,6 @@ NestedCall = (call_expression
   ]
   arguments: (arguments)
 )
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "NestedCall"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "call_expression"
-      Field
-        Id "function"
-        Colon ":"
-        Alternation
-          BracketOpen "["
-          Alternative
-            CapturedPattern
-              NamedNode
-                ParenOpen "("
-                Id "identifier"
-                ParenClose ")"
-              Capture
-                CaptureToken "@name"
-          Alternative
-            CapturedPattern
-              DefRef
-                ParenOpen "("
-                Id "NestedCall"
-                ParenClose ")"
-              Capture
-                CaptureToken "@inner"
-          BracketClose "]"
-      Field
-        Id "arguments"
-        Colon ":"
-        NamedNode
-          ParenOpen "("
-          Id "arguments"
-          ParenClose ")"
-      ParenClose ")"
 ---------------------- AST -----------------------
 # query.ptk
 Root

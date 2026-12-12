@@ -1,17 +1,4 @@
 Q = "foo" @keyword
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    CapturedPattern
-      Str
-        DoubleQuote "\""
-        StringContent "foo"
-        DoubleQuote "\""
-      Capture
-        CaptureToken "@keyword"
 ---------------------- AST -----------------------
 # query.ptk
 Root

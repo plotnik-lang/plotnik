@@ -1,32 +1,5 @@
 Expr = (identifier) @id
 Q = (call (Expr) @inner)
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Expr"
-    Equals "="
-    CapturedPattern
-      NamedNode
-        ParenOpen "("
-        Id "identifier"
-        ParenClose ")"
-      Capture
-        CaptureToken "@id"
-  Def
-    Id "Q"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "call"
-      CapturedPattern
-        DefRef
-          ParenOpen "("
-          Id "Expr"
-          ParenClose ")"
-        Capture
-          CaptureToken "@inner"
-      ParenClose ")"
 ---------------------- AST -----------------------
 # query.ptk
 Root

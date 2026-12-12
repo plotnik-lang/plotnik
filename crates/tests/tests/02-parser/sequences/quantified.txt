@@ -2,34 +2,6 @@ Q = {
   (a) @a
   (b) @b
 }+ @rows
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    CapturedPattern
-      Quantifier
-        Sequence
-          BraceOpen "{"
-          CapturedPattern
-            NamedNode
-              ParenOpen "("
-              Id "a"
-              ParenClose ")"
-            Capture
-              CaptureToken "@a"
-          CapturedPattern
-            NamedNode
-              ParenOpen "("
-              Id "b"
-              ParenClose ")"
-            Capture
-              CaptureToken "@b"
-          BraceClose "}"
-        Plus "+"
-      Capture
-        CaptureToken "@rows"
 ---------------------- AST -----------------------
 # query.ptk
 Root

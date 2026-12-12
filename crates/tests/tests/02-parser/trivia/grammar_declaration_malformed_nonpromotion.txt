@@ -16,8 +16,3 @@ Root
       ParenOpen "("
       Id "identifier"
       ParenClose ")"
----------------------- AST -----------------------
-# query.ptk
-Root
-  Def Q
-    NamedNode identifier

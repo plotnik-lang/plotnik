@@ -1,14 +1,4 @@
 Q = 'if'
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    Str
-      SingleQuote "'"
-      StringContent "if"
-      SingleQuote "'"
 ---------------------- AST -----------------------
 # query.ptk
 Root

@@ -2,40 +2,6 @@ Q = (program
   (comment)? @doc :: text
   (expression_statement)? @has_statement :: bool
 )
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "program"
-      CapturedPattern
-        Quantifier
-          NamedNode
-            ParenOpen "("
-            Id "comment"
-            ParenClose ")"
-          Question "?"
-        Capture
-          CaptureToken "@doc"
-          CaptureType
-            DoubleColon "::"
-            Id "text"
-      CapturedPattern
-        Quantifier
-          NamedNode
-            ParenOpen "("
-            Id "expression_statement"
-            ParenClose ")"
-          Question "?"
-        Capture
-          CaptureToken "@has_statement"
-          CaptureType
-            DoubleColon "::"
-            Id "bool"
-      ParenClose ")"
 ---------------------- AST -----------------------
 # query.ptk
 Root

@@ -2,25 +2,6 @@ Q = [
   (ERROR)
   (identifier)
 ]
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    Alternation
-      BracketOpen "["
-      Alternative
-        NamedNode
-          ParenOpen "("
-          KwError "ERROR"
-          ParenClose ")"
-      Alternative
-        NamedNode
-          ParenOpen "("
-          Id "identifier"
-          ParenClose ")"
-      BracketClose "]"
 ---------------------- AST -----------------------
 # query.ptk
 Root

@@ -1,21 +1,4 @@
 Q = (call function: (identifier))
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "call"
-      Field
-        Id "function"
-        Colon ":"
-        NamedNode
-          ParenOpen "("
-          Id "identifier"
-          ParenClose ")"
-      ParenClose ")"
 ---------------------- AST -----------------------
 # query.ptk
 Root

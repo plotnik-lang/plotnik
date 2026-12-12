@@ -1,0 +1,14 @@
+(Part) @item
+--------------- INPUT (parts.ptk) ----------------
+Part = (identifier)
+---------------------- AST -----------------------
+# parts.ptk
+Root
+  Def Part
+    NamedNode identifier
+
+# <stdin>
+Expression
+  CapturedPattern
+    Ref Part
+    Capture @item

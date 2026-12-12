@@ -2,48 +2,6 @@ Q = (binary
   left: (_) @left :: Lhs
   right: (_) @right :: Rhs
 ) @expr :: BinaryExpr
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    CapturedPattern
-      NamedNode
-        ParenOpen "("
-        Id "binary"
-        CapturedPattern
-          Field
-            Id "left"
-            Colon ":"
-            NamedNode
-              ParenOpen "("
-              Underscore "_"
-              ParenClose ")"
-          Capture
-            CaptureToken "@left"
-            CaptureType
-              DoubleColon "::"
-              Id "Lhs"
-        CapturedPattern
-          Field
-            Id "right"
-            Colon ":"
-            NamedNode
-              ParenOpen "("
-              Underscore "_"
-              ParenClose ")"
-          Capture
-            CaptureToken "@right"
-            CaptureType
-              DoubleColon "::"
-              Id "Rhs"
-        ParenClose ")"
-      Capture
-        CaptureToken "@expr"
-        CaptureType
-          DoubleColon "::"
-          Id "BinaryExpr"
 ---------------------- AST -----------------------
 # query.ptk
 Root

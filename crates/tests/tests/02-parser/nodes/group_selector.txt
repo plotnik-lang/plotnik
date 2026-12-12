@@ -1,16 +1,4 @@
 Q = (literal/number)
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "literal"
-      Slash "/"
-      Id "number"
-      ParenClose ")"
 ---------------------- AST -----------------------
 # query.ptk
 Root

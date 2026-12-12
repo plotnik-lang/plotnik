@@ -26,10 +26,3 @@ Root
           ParenClose ")"
       Newline "\n"
       ParenClose ")"
----------------------- AST -----------------------
-# query.ptk
-Root
-  Def Q
-    NamedNode call
-      FieldPattern name:
-        NamedNode identifier

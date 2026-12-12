@@ -1,17 +1,4 @@
 Q = {(identifier)}
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    Sequence
-      BraceOpen "{"
-      NamedNode
-        ParenOpen "("
-        Id "identifier"
-        ParenClose ")"
-      BraceClose "}"
 ---------------------- AST -----------------------
 # query.ptk
 Root

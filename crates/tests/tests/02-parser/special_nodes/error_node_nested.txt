@@ -1,25 +1,4 @@
 Q = (function_definition body: (block (ERROR)))
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "function_definition"
-      Field
-        Id "body"
-        Colon ":"
-        NamedNode
-          ParenOpen "("
-          Id "block"
-          NamedNode
-            ParenOpen "("
-            KwError "ERROR"
-            ParenClose ")"
-          ParenClose ")"
-      ParenClose ")"
 ---------------------- AST -----------------------
 # query.ptk
 Root

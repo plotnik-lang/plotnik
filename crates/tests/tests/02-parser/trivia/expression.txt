@@ -1,0 +1,10 @@
+(identifier) // expression
+---------------------- CST -----------------------
+# <stdin>
+ExpressionRoot
+  NamedNode
+    ParenOpen "("
+    Id "identifier"
+    ParenClose ")"
+  Whitespace " "
+  LineComment "// expression"

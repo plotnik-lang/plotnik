@@ -61,6 +61,15 @@ pub enum Language {
 }
 
 impl Language {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::JavaScript => "javascript",
+            Self::TypeScript => "typescript",
+            Self::Dart => "dart",
+            Self::Groups => "groups",
+        }
+    }
+
     fn from_filename(filename: Option<&str>) -> Result<Self, String> {
         match filename
             .map(Path::new)

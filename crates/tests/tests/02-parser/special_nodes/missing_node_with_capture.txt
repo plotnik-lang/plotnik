@@ -1,20 +1,4 @@
 Q = (MISSING ";") @missing_semi
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    CapturedPattern
-      NamedNode
-        ParenOpen "("
-        KwMissing "MISSING"
-        DoubleQuote "\""
-        StringContent ";"
-        DoubleQuote "\""
-        ParenClose ")"
-      Capture
-        CaptureToken "@missing_semi"
 ---------------------- AST -----------------------
 # query.ptk
 Root

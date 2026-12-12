@@ -1,14 +1,4 @@
 Q = (ERROR)
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      KwError "ERROR"
-      ParenClose ")"
 ---------------------- AST -----------------------
 # query.ptk
 Root

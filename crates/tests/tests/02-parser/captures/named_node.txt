@@ -1,17 +1,4 @@
 Q = (identifier) @name
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    CapturedPattern
-      NamedNode
-        ParenOpen "("
-        Id "identifier"
-        ParenClose ")"
-      Capture
-        CaptureToken "@name"
 ---------------------- AST -----------------------
 # query.ptk
 Root

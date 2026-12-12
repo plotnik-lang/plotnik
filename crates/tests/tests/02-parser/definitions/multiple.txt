@@ -1,22 +1,5 @@
 Expr = (expression)
 Stmt = (statement)
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Expr"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "expression"
-      ParenClose ")"
-  Def
-    Id "Stmt"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "statement"
-      ParenClose ")"
 ---------------------- AST -----------------------
 # query.ptk
 Root

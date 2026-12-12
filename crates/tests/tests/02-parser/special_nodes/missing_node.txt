@@ -1,14 +1,4 @@
 Q = (MISSING)
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      KwMissing "MISSING"
-      ParenClose ")"
 ---------------------- AST -----------------------
 # query.ptk
 Root

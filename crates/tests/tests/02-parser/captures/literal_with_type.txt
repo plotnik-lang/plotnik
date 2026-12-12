@@ -1,20 +1,4 @@
 Q = "return" @kw :: Foo
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    CapturedPattern
-      Str
-        DoubleQuote "\""
-        StringContent "return"
-        DoubleQuote "\""
-      Capture
-        CaptureToken "@kw"
-        CaptureType
-          DoubleColon "::"
-          Id "Foo"
 ---------------------- AST -----------------------
 # query.ptk
 Root

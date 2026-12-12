@@ -2,30 +2,6 @@ Q = (assignment
   left: (identifier)
   right: (expression)
 )
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "assignment"
-      Field
-        Id "left"
-        Colon ":"
-        NamedNode
-          ParenOpen "("
-          Id "identifier"
-          ParenClose ")"
-      Field
-        Id "right"
-        Colon ":"
-        NamedNode
-          ParenOpen "("
-          Id "expression"
-          ParenClose ")"
-      ParenClose ")"
 ---------------------- AST -----------------------
 # query.ptk
 Root

@@ -2,48 +2,6 @@ Q = [
   Base: (identifier) @name
   Access: (member_expression object: (_) @obj)
 ] @chain :: MemberChain
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    CapturedPattern
-      Alternation
-        BracketOpen "["
-        Alternative
-          Id "Base"
-          Colon ":"
-          CapturedPattern
-            NamedNode
-              ParenOpen "("
-              Id "identifier"
-              ParenClose ")"
-            Capture
-              CaptureToken "@name"
-        Alternative
-          Id "Access"
-          Colon ":"
-          NamedNode
-            ParenOpen "("
-            Id "member_expression"
-            CapturedPattern
-              Field
-                Id "object"
-                Colon ":"
-                NamedNode
-                  ParenOpen "("
-                  Underscore "_"
-                  ParenClose ")"
-              Capture
-                CaptureToken "@obj"
-            ParenClose ")"
-        BracketClose "]"
-      Capture
-        CaptureToken "@chain"
-        CaptureType
-          DoubleColon "::"
-          Id "MemberChain"
 ---------------------- AST -----------------------
 # query.ptk
 Root

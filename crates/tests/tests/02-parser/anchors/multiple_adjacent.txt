@@ -7,36 +7,6 @@ Q = (tuple
   (c)
   .
 )
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "tuple"
-      Anchor
-        Dot "."
-      NamedNode
-        ParenOpen "("
-        Id "a"
-        ParenClose ")"
-      Anchor
-        Dot "."
-      NamedNode
-        ParenOpen "("
-        Id "b"
-        ParenClose ")"
-      Anchor
-        Dot "."
-      NamedNode
-        ParenOpen "("
-        Id "c"
-        ParenClose ")"
-      Anchor
-        Dot "."
-      ParenClose ")"
 ---------------------- AST -----------------------
 # query.ptk
 Root

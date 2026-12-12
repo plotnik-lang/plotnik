@@ -2,39 +2,6 @@ Q = (binary
   left: (_) @left
   right: (_) @right
 ) @expr
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    CapturedPattern
-      NamedNode
-        ParenOpen "("
-        Id "binary"
-        CapturedPattern
-          Field
-            Id "left"
-            Colon ":"
-            NamedNode
-              ParenOpen "("
-              Underscore "_"
-              ParenClose ")"
-          Capture
-            CaptureToken "@left"
-        CapturedPattern
-          Field
-            Id "right"
-            Colon ":"
-            NamedNode
-              ParenOpen "("
-              Underscore "_"
-              ParenClose ")"
-          Capture
-            CaptureToken "@right"
-        ParenClose ")"
-      Capture
-        CaptureToken "@expr"
 ---------------------- AST -----------------------
 # query.ptk
 Root

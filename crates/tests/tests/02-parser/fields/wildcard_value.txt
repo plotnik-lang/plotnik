@@ -1,22 +1,4 @@
 Q = (pair key: _ @key)
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "pair"
-      CapturedPattern
-        Field
-          Id "key"
-          Colon ":"
-          Wildcard
-            Underscore "_"
-        Capture
-          CaptureToken "@key"
-      ParenClose ")"
 ---------------------- AST -----------------------
 # query.ptk
 Root

@@ -7,3 +7,5 @@ error: unknown capture type `foo`
   |               ^^^
   |
 help: write `:: text`, `:: bool`, or a PascalCase custom capture type
+------------------ DEFINITIONS -------------------
+Q

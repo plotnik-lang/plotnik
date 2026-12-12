@@ -28,12 +28,3 @@ Root
           ParenClose ")"
       Newline "\n"
       BracketClose "]"
----------------------- AST -----------------------
-# query.ptk
-Root
-  Def Q
-    Alternation
-      Alternative
-        NamedNode a
-      Alternative
-        NamedNode b

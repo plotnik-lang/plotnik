@@ -2,27 +2,6 @@ Q = [
   (a)
   (b)
 ]*
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    Quantifier
-      Alternation
-        BracketOpen "["
-        Alternative
-          NamedNode
-            ParenOpen "("
-            Id "a"
-            ParenClose ")"
-        Alternative
-          NamedNode
-            ParenOpen "("
-            Id "b"
-            ParenClose ")"
-        BracketClose "]"
-      Star "*"
 ---------------------- AST -----------------------
 # query.ptk
 Root

@@ -6,34 +6,6 @@ Q = [
   }
   (c)
 ]
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    Alternation
-      BracketOpen "["
-      Alternative
-        Sequence
-          BraceOpen "{"
-          NamedNode
-            ParenOpen "("
-            Id "a"
-            ParenClose ")"
-          Anchor
-            Dot "."
-          NamedNode
-            ParenOpen "("
-            Id "b"
-            ParenClose ")"
-          BraceClose "}"
-      Alternative
-        NamedNode
-          ParenOpen "("
-          Id "c"
-          ParenClose ")"
-      BracketClose "]"
 ---------------------- AST -----------------------
 # query.ptk
 Root

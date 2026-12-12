@@ -15,10 +15,3 @@ Root
       Whitespace "  "
       Capture
         CaptureToken "@name"
----------------------- AST -----------------------
-# query.ptk
-Root
-  Def Q
-    CapturedPattern
-      NamedNode identifier
-      Capture @name

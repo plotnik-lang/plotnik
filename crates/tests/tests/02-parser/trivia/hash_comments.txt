@@ -33,11 +33,3 @@ Root
       ParenClose ")"
   Whitespace " "
   LineComment "# trailing definition"
----------------------- AST -----------------------
-# query.ptk
-Root
-  Def Q
-    NamedNode literal
-      CapturedPattern
-        NamedNode identifier
-        Capture @name

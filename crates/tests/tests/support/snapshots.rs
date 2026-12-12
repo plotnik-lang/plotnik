@@ -2,55 +2,15 @@ use std::path::{Path, PathBuf};
 
 pub(crate) struct Snapshot {
     pub path: PathBuf,
-    pub name: SnapshotName,
+    pub name: String,
     pub kind: SnapshotKind,
 }
 
-#[derive(Clone)]
-pub(crate) struct SnapshotName {
-    display: String,
-    components: Vec<String>,
-}
-
-impl SnapshotName {
-    fn from_relative(path: &Path) -> Result<Self, String> {
-        let components = path
-            .iter()
-            .map(|component| {
-                component
-                    .to_str()
-                    .map(str::to_owned)
-                    .ok_or_else(|| format!("snapshot path is not UTF-8: {}", path.display()))
-            })
-            .collect::<Result<Vec<_>, _>>()?;
-        if components.is_empty() {
-            return Err("snapshot path has no components".into());
-        }
-        Ok(Self {
-            display: components.join("/"),
-            components,
-        })
-    }
-
-    pub fn as_str(&self) -> &str {
-        &self.display
-    }
-
-    fn contains(&self, component: &str) -> bool {
-        self.components.iter().any(|part| part == component)
-    }
-
-    fn contains_path(&self, path: &[&str]) -> bool {
-        self.components
-            .windows(path.len())
-            .any(|window| window.iter().map(String::as_str).eq(path.iter().copied()))
-    }
-}
-
 #[derive(Debug, Clone, Copy)]
-pub(crate) enum TriviaPolicy {
-    Include,
-    Omit,
+pub(crate) enum FrontendMode {
+    Ast,
+    Trivia,
+    Definitions,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -79,10 +39,7 @@ pub(crate) enum VmMode {
 
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum SnapshotKind {
-    Parser {
-        trivia: TriviaPolicy,
-    },
-    Analyze,
+    Frontend(FrontendMode),
     Bytecode {
         inspection: InspectionPolicy,
         lints: LintPolicy,
@@ -101,44 +58,39 @@ pub(crate) enum SnapshotKind {
 }
 
 impl SnapshotKind {
-    fn classify(stage: &str, name: &SnapshotName) -> Result<Self, String> {
-        let lints = if name.contains("lints") {
+    fn classify(dirs: &[&str]) -> Result<Self, String> {
+        let lints = if dirs.contains(&"lints") {
             LintPolicy::Strict
         } else {
             LintPolicy::Normal
         };
-        match stage.split('-').next().unwrap_or("") {
-            "02" => Ok(Self::Parser {
-                trivia: if name.contains("trivia") {
-                    TriviaPolicy::Include
-                } else {
-                    TriviaPolicy::Omit
-                },
-            }),
-            "03" => Ok(Self::Analyze),
-            "04" if name.contains("bytecode") => Ok(Self::Bytecode {
-                inspection: if name.contains("inspection") || name.contains("execution_trace") {
+        match dirs {
+            ["02-parser", "trivia", ..] => Ok(Self::Frontend(FrontendMode::Trivia)),
+            ["02-parser", ..] => Ok(Self::Frontend(FrontendMode::Ast)),
+            ["03-analyze", ..] => Ok(Self::Frontend(FrontendMode::Definitions)),
+            ["04-emit", "bytecode", ..] => Ok(Self::Bytecode {
+                inspection: if dirs.contains(&"inspection") {
                     InspectionPolicy::Include
                 } else {
                     InspectionPolicy::Omit
                 },
                 lints,
             }),
-            "04" if name.contains("types") => Ok(Self::Types {
-                serde: if name.contains("serde") {
+            ["04-emit", "types", ..] => Ok(Self::Types {
+                serde: if dirs.contains(&"serde") {
                     SerdePolicy::Include
                 } else {
                     SerdePolicy::Omit
                 },
                 lints,
             }),
-            "04" if name.contains_path(&["rust", "module"]) => Ok(Self::Matcher { lints }),
-            "06" => Ok(Self::Vm {
-                mode: if name.contains("execution_trace") {
+            ["04-emit", "rust", "module", ..] => Ok(Self::Matcher { lints }),
+            ["06-vm", ..] => Ok(Self::Vm {
+                mode: if dirs.contains(&"execution_trace") {
                     VmMode::StructuredTrace
                 } else {
                     VmMode::TextTrace {
-                        inspection: if name.contains("inspection") {
+                        inspection: if dirs.contains(&"inspection") {
                             InspectionPolicy::Include
                         } else {
                             InspectionPolicy::Omit
@@ -147,53 +99,44 @@ impl SnapshotKind {
                 },
                 lints,
             }),
-            _ => Err(format!(
-                "unknown snapshot kind `{}` under `{stage}`",
-                name.as_str()
-            )),
+            _ => Err(format!("unknown snapshot directory `{}`", dirs.join("/"))),
         }
     }
 
     pub fn preserves_query_layout(self) -> bool {
-        matches!(self, Self::Parser { .. })
-    }
-
-    pub fn strict_lints(self) -> bool {
         matches!(
             self,
-            Self::Bytecode {
-                lints: LintPolicy::Strict,
-                ..
-            } | Self::Types {
-                lints: LintPolicy::Strict,
-                ..
-            } | Self::Matcher {
-                lints: LintPolicy::Strict
-            } | Self::Vm {
-                lints: LintPolicy::Strict,
-                ..
-            }
+            Self::Frontend(FrontendMode::Ast | FrontendMode::Trivia)
         )
     }
 
-    pub fn legal_sections(self) -> &'static [SectionKind] {
+    pub fn strict_lints(self) -> bool {
         match self {
-            Self::Parser { .. } => &[SectionKind::Diagnostics, SectionKind::Cst, SectionKind::Ast],
-            Self::Analyze => &[SectionKind::Diagnostics, SectionKind::Definitions],
-            Self::Bytecode { .. } => &[
-                SectionKind::Diagnostics,
-                SectionKind::Nfa,
-                SectionKind::Bytecode,
-            ],
-            Self::Types { .. } => &[SectionKind::Diagnostics, SectionKind::Rust],
-            Self::Matcher { .. } => &[SectionKind::Diagnostics, SectionKind::Matcher],
+            Self::Frontend(_) => false,
+            Self::Bytecode { lints, .. }
+            | Self::Types { lints, .. }
+            | Self::Matcher { lints }
+            | Self::Vm { lints, .. } => matches!(lints, LintPolicy::Strict),
+        }
+    }
+
+    pub fn legal_sections(self) -> &'static [SectionKind] {
+        use SectionKind::*;
+
+        match self {
+            Self::Frontend(FrontendMode::Ast) => &[Diagnostics, Ast],
+            Self::Frontend(FrontendMode::Trivia) => &[Diagnostics, Cst],
+            Self::Frontend(FrontendMode::Definitions) => &[Diagnostics, Definitions],
+            Self::Bytecode { .. } => &[Diagnostics, Nfa, Bytecode],
+            Self::Types { .. } => &[Diagnostics, Rust],
+            Self::Matcher { .. } => &[Diagnostics, Matcher],
             Self::Vm { .. } => &[
-                SectionKind::Diagnostics,
-                SectionKind::Output,
-                SectionKind::Inspection,
-                SectionKind::ExecutionTrace,
-                SectionKind::Bytecode,
-                SectionKind::Trace,
+                Diagnostics,
+                Output,
+                Inspection,
+                ExecutionTrace,
+                Bytecode,
+                Trace,
             ],
         }
     }
@@ -333,19 +276,17 @@ impl GeneratedOutput {
 }
 
 pub(crate) fn snapshot(root: &Path, relative: &str) -> Result<Snapshot, String> {
-    let relative_path = Path::new(relative);
-    let stage = relative_path
-        .components()
-        .next()
-        .and_then(|component| component.as_os_str().to_str())
-        .ok_or_else(|| format!("snapshot path has no UTF-8 stage: {relative}"))?;
-    let name_path = relative_path.with_extension("");
-    let name = SnapshotName::from_relative(&name_path)?;
-    let kind = SnapshotKind::classify(stage, &name)?;
+    let (directory, _) = relative
+        .rsplit_once('/')
+        .ok_or_else(|| format!("snapshot path has no stage: {relative}"))?;
+    let dirs = directory.split('/').collect::<Vec<_>>();
     Ok(Snapshot {
-        path: root.join(relative_path),
-        name,
-        kind,
+        path: root.join(relative),
+        name: relative
+            .strip_suffix(".txt")
+            .expect("snapshot files end in .txt")
+            .to_owned(),
+        kind: SnapshotKind::classify(&dirs)?,
     })
 }
 

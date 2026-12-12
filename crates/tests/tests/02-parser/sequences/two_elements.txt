@@ -2,23 +2,6 @@ Q = {
   (a)
   (b)
 }
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    Sequence
-      BraceOpen "{"
-      NamedNode
-        ParenOpen "("
-        Id "a"
-        ParenClose ")"
-      NamedNode
-        ParenOpen "("
-        Id "b"
-        ParenClose ")"
-      BraceClose "}"
 ---------------------- AST -----------------------
 # query.ptk
 Root

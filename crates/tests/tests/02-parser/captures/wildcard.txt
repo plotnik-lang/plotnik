@@ -1,15 +1,4 @@
 Q = _ @any
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    CapturedPattern
-      Wildcard
-        Underscore "_"
-      Capture
-        CaptureToken "@any"
 ---------------------- AST -----------------------
 # query.ptk
 Root

@@ -2,54 +2,6 @@ Q = (function
   name: (identifier) @name :: Foo
   body: (block (statement)* @body_stmts :: Statement)
 ) @func :: Function
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    CapturedPattern
-      NamedNode
-        ParenOpen "("
-        Id "function"
-        CapturedPattern
-          Field
-            Id "name"
-            Colon ":"
-            NamedNode
-              ParenOpen "("
-              Id "identifier"
-              ParenClose ")"
-          Capture
-            CaptureToken "@name"
-            CaptureType
-              DoubleColon "::"
-              Id "Foo"
-        Field
-          Id "body"
-          Colon ":"
-          NamedNode
-            ParenOpen "("
-            Id "block"
-            CapturedPattern
-              Quantifier
-                NamedNode
-                  ParenOpen "("
-                  Id "statement"
-                  ParenClose ")"
-                Star "*"
-              Capture
-                CaptureToken "@body_stmts"
-                CaptureType
-                  DoubleColon "::"
-                  Id "Statement"
-            ParenClose ")"
-        ParenClose ")"
-      Capture
-        CaptureToken "@func"
-        CaptureType
-          DoubleColon "::"
-          Id "Function"
 ---------------------- AST -----------------------
 # query.ptk
 Root

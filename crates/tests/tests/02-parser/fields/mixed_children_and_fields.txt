@@ -3,34 +3,6 @@ Q = (if
   (then_block)
   else: (else_block)
 )
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    NamedNode
-      ParenOpen "("
-      Id "if"
-      Field
-        Id "condition"
-        Colon ":"
-        NamedNode
-          ParenOpen "("
-          Id "expr"
-          ParenClose ")"
-      NamedNode
-        ParenOpen "("
-        Id "then_block"
-        ParenClose ")"
-      Field
-        Id "else"
-        Colon ":"
-        NamedNode
-          ParenOpen "("
-          Id "else_block"
-          ParenClose ")"
-      ParenClose ")"
 ---------------------- AST -----------------------
 # query.ptk
 Root

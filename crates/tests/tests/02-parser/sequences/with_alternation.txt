@@ -5,32 +5,6 @@ Q = {
   ]
   (c)
 }
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    Sequence
-      BraceOpen "{"
-      Alternation
-        BracketOpen "["
-        Alternative
-          NamedNode
-            ParenOpen "("
-            Id "a"
-            ParenClose ")"
-        Alternative
-          NamedNode
-            ParenOpen "("
-            Id "b"
-            ParenClose ")"
-        BracketClose "]"
-      NamedNode
-        ParenOpen "("
-        Id "c"
-        ParenClose ")"
-      BraceClose "}"
 ---------------------- AST -----------------------
 # query.ptk
 Root

@@ -1,22 +1,4 @@
 Q = (identifier == "foo") @id
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    CapturedPattern
-      NamedNode
-        ParenOpen "("
-        Id "identifier"
-        NodePredicate
-          OpEq "=="
-          DoubleQuote "\""
-          StringContent "foo"
-          DoubleQuote "\""
-        ParenClose ")"
-      Capture
-        CaptureToken "@id"
 ---------------------- AST -----------------------
 # query.ptk
 Root

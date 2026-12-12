@@ -1,17 +1,4 @@
 Q = (MISSING identifier)?
----------------------- CST -----------------------
-# query.ptk
-Root
-  Def
-    Id "Q"
-    Equals "="
-    Quantifier
-      NamedNode
-        ParenOpen "("
-        KwMissing "MISSING"
-        Id "identifier"
-        ParenClose ")"
-      Question "?"
 ---------------------- AST -----------------------
 # query.ptk
 Root

@@ -8,4 +8,3 @@ error: invalid grammar declaration
   |     ^
   |
 help: expected a language name: a letter followed by letters, digits, '-' or '_'
------------------- DEFINITIONS -------------------
