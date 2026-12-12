@@ -9,7 +9,7 @@ build = "build.rs"
 path = "bindings/rust/lib.rs"
 
 [dependencies]
-tree-sitter-language = "=0.1.8"
+tree-sitter-language = "=0.1.9"
 
 [build-dependencies]
 cc = "=1.5.1"
