@@ -33,7 +33,10 @@
 //! | `04-emit/bytecode`    | BYTECODE                                               |
 //! | `04-emit/types`       | RUST (serde impls under `serde/`)                      |
 //! | `04-emit/rust/module` | MATCHER                                                |
-//! | `06-vm`               | OUTPUT, optional INSPECTION, BYTECODE and trace        |
+//! | `06-vm`               | OUTPUT, including `<no match>`                         |
+//!
+//! Under `06-vm`, `inspection/`, `execution_trace/` and `trace/` each add the
+//! section of the same name. Inspection and execution traces require span metadata.
 //!
 //! Warnings add `DIAGNOSTICS` before the result.
 //!
@@ -340,8 +343,8 @@ fn render_compiled(
         }
         SnapshotKind::Vm { mode, .. } => {
             let inspection = match mode {
-                VmMode::StructuredTrace => InspectionPolicy::Include,
-                VmMode::TextTrace { inspection } => inspection,
+                VmMode::Inspection | VmMode::ExecutionTrace => InspectionPolicy::Include,
+                VmMode::Output | VmMode::Trace => InspectionPolicy::Omit,
             };
             let emission = emit_bytecode(compiled, inspection);
             let module = emission
@@ -357,61 +360,16 @@ fn render_compiled(
                     "06-vm snapshots require an expression or a callable definition named `Q`"
                         .to_string()
                 })?;
-            let scenario = VmScenario {
-                lang,
-                module,
-                entry: &entry,
-                source: &input.body,
-                mode,
-            };
             out.extend(render_diagnostics(
                 emission.diagnostics(),
                 compiled.source_map(),
             ));
-            out.extend(render_vm(scenario)?);
+            out.extend(render_vm(lang, module, &entry, &input.body, mode)?);
         }
         SnapshotKind::Frontend(_) => {
             unreachable!("frontend snapshots do not reach compilation")
         }
     }
-    Ok(out)
-}
-
-fn render_vm(scenario: VmScenario<'_>) -> Result<Vec<GeneratedSection>, String> {
-    let module = scenario.module;
-    let mut out = Vec::new();
-    match run_vm(scenario)? {
-        VmArtifacts::StructuredTrace {
-            output,
-            execution_trace,
-        } => {
-            out.push(GeneratedSection::new(SectionKind::Output, output));
-            out.push(GeneratedSection::new(
-                SectionKind::ExecutionTrace,
-                execution_trace,
-            ));
-        }
-        VmArtifacts::TextTrace {
-            output,
-            trace,
-            inspection,
-        } => {
-            out.push(GeneratedSection::new(SectionKind::Output, output));
-            if let Some(inspection) = inspection {
-                out.push(GeneratedSection::new(SectionKind::Inspection, inspection));
-            }
-            out.push(GeneratedSection::new(
-                SectionKind::Bytecode,
-                dump_bytecode(module, Colors::new(false)),
-            ));
-            out.push(GeneratedSection::new(SectionKind::Trace, trace));
-            return Ok(out);
-        }
-    }
-    out.push(GeneratedSection::new(
-        SectionKind::Bytecode,
-        dump_bytecode(module, Colors::new(false)),
-    ));
     Ok(out)
 }
 
@@ -439,104 +397,62 @@ fn emit_bytecode(
     emission
 }
 
-struct VmScenario<'a> {
-    lang: &'a Lang,
-    module: &'a Module,
-    entry: &'a Entrypoint,
-    source: &'a str,
+fn render_vm(
+    lang: &Lang,
+    module: &Module,
+    entrypoint: &Entrypoint,
+    source: &str,
     mode: VmMode,
-}
-
-enum VmArtifacts {
-    StructuredTrace {
-        output: String,
-        execution_trace: String,
-    },
-    TextTrace {
-        output: String,
-        trace: String,
-        inspection: Option<String>,
-    },
-}
-
-fn run_vm(scenario: VmScenario<'_>) -> Result<VmArtifacts, String> {
-    let tree = scenario.lang.parse(scenario.source)?;
-    let entrypoint = scenario.entry;
-
-    let vm = VM::new(scenario.source, tree.root_node());
-
-    if matches!(scenario.mode, VmMode::StructuredTrace) {
-        let mut tracer = TraceRecorder::new(scenario.module, 65_536);
-        let result = vm.execute_with(scenario.module, entrypoint, &mut tracer);
-        let execution_trace = tracer.finish();
-        let mut execution_trace_json = serde_json::to_string_pretty(&execution_trace)
-            .expect("execution-trace serialization cannot fail");
-        execution_trace_json.push('\n');
-
-        let output = match result {
-            Ok(journal) => {
-                let value = materialize_verified(
-                    scenario.source,
-                    scenario.module,
-                    entrypoint,
-                    journal.output_events(),
-                    Colors::new(false),
-                );
-                plotnik_runtime::debug::to_json(&value)
-                    .expect("materialized result must serialize to debug JSON")
-            }
-            Err(RuntimeError::NoMatch) => "<no match>".to_string(),
-            Err(err) => {
-                return Err(format!("VM run failed: {err}"));
-            }
-        };
-
-        return Ok(VmArtifacts::StructuredTrace {
-            output,
-            execution_trace: execution_trace_json,
-        });
-    }
-
-    let VmMode::TextTrace { inspection } = scenario.mode else {
-        unreachable!("structured trace mode returns above")
+) -> Result<Vec<GeneratedSection>, String> {
+    let tree = lang.parse(source)?;
+    let vm = VM::new(source, tree.root_node());
+    let mut detail = None;
+    let result = match mode {
+        VmMode::Output | VmMode::Inspection => vm.execute(module, entrypoint),
+        VmMode::ExecutionTrace => {
+            let mut tracer = TraceRecorder::new(module, 65_536);
+            let result = vm.execute_with(module, entrypoint, &mut tracer);
+            let trace = serde_json::to_string_pretty(&tracer.finish())
+                .expect("execution-trace serialization cannot fail");
+            detail = Some(GeneratedSection::new(SectionKind::ExecutionTrace, trace));
+            result
+        }
+        VmMode::Trace => {
+            let mut tracer = PrintTracer::builder(source, module)
+                .verbosity(Verbosity::Default)
+                .colored(false)
+                .build();
+            let result = vm.execute_with(module, entrypoint, &mut tracer);
+            detail = Some(GeneratedSection::new(SectionKind::Trace, tracer.render()));
+            result
+        }
     };
-    let mut tracer = PrintTracer::builder(scenario.source, scenario.module)
-        .verbosity(Verbosity::Default)
-        .colored(false)
-        .build();
 
-    let result = vm.execute_with(scenario.module, entrypoint, &mut tracer);
-    let trace = tracer.render();
-    let (output, inspection) = match result {
+    let output = match result {
         Ok(journal) => {
-            let inspection = (inspection == InspectionPolicy::Include).then(|| {
-                let result_provenance = extract_result_provenance(&journal, scenario.module);
-                let mut rendered = serde_json::to_string_pretty(&result_provenance)
+            if mode == VmMode::Inspection {
+                let provenance = extract_result_provenance(&journal, module);
+                let inspection = serde_json::to_string_pretty(&provenance)
                     .expect("result provenance serialization cannot fail");
-                rendered.push('\n');
-                rendered
-            });
+                detail = Some(GeneratedSection::new(SectionKind::Inspection, inspection));
+            }
             let value = materialize_verified(
-                scenario.source,
-                scenario.module,
+                source,
+                module,
                 entrypoint,
                 journal.output_events(),
                 Colors::new(false),
             );
-            (
-                plotnik_runtime::debug::to_json(&value)
-                    .expect("materialized result must serialize to debug JSON"),
-                inspection,
-            )
+            plotnik_runtime::debug::to_json(&value)
+                .expect("materialized result must serialize to debug JSON")
         }
-        Err(RuntimeError::NoMatch) => ("<no match>".to_string(), None),
+        Err(RuntimeError::NoMatch) => "<no match>".to_string(),
         Err(err) => return Err(format!("VM run failed: {err}")),
     };
-    Ok(VmArtifacts::TextTrace {
-        output,
-        trace,
-        inspection,
-    })
+
+    let mut out = vec![GeneratedSection::new(SectionKind::Output, output)];
+    out.extend(detail);
+    Ok(out)
 }
 
 enum Lang {

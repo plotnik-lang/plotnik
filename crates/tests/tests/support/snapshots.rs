@@ -31,10 +31,12 @@ pub(crate) enum SerdePolicy {
     Omit,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum VmMode {
-    StructuredTrace,
-    TextTrace { inspection: InspectionPolicy },
+    Output,
+    Inspection,
+    ExecutionTrace,
+    Trace,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -91,15 +93,13 @@ impl SnapshotKind {
             ["04-emit", "rust", "module", ..] => Ok(Self::Matcher { lints }),
             ["06-vm", ..] => Ok(Self::Vm {
                 mode: if dirs.contains(&"execution_trace") {
-                    VmMode::StructuredTrace
+                    VmMode::ExecutionTrace
+                } else if dirs.contains(&"inspection") {
+                    VmMode::Inspection
+                } else if dirs.contains(&"trace") {
+                    VmMode::Trace
                 } else {
-                    VmMode::TextTrace {
-                        inspection: if dirs.contains(&"inspection") {
-                            InspectionPolicy::Include
-                        } else {
-                            InspectionPolicy::Omit
-                        },
-                    }
+                    VmMode::Output
                 },
                 lints,
             }),
@@ -136,14 +136,12 @@ impl SnapshotKind {
             Self::Bytecode { .. } => &[Diagnostics, Bytecode],
             Self::Types { .. } => &[Diagnostics, Rust],
             Self::Matcher { .. } => &[Diagnostics, Matcher],
-            Self::Vm { .. } => &[
-                Diagnostics,
-                Output,
-                Inspection,
-                ExecutionTrace,
-                Bytecode,
-                Trace,
-            ],
+            Self::Vm { mode, .. } => match mode {
+                VmMode::Output => &[Diagnostics, Output],
+                VmMode::Inspection => &[Diagnostics, Output, Inspection],
+                VmMode::ExecutionTrace => &[Diagnostics, Output, ExecutionTrace],
+                VmMode::Trace => &[Diagnostics, Output, Trace],
+            },
         }
     }
 }

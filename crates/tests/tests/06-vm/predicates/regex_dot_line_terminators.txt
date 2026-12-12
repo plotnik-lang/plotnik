@@ -11,42 +11,3 @@ Q = (program
     "text": "/*\r */"
   }
 }
--------------------- BYTECODE --------------------
-[strings]
-S0 "Beauty will save the world"
-S1 "^\\/\\*..\\*\\/$"
-S2 "comment"
-S3 "Q"
-S4 "program"
-
-[regex]
-R1 /^\/\*..\*\/$/
-
-[type_defs]
-T0 = <Node>
-T1 = Record  M0:1  ; { comment }
-
-[type_members]
-M0: S2 → T0  ; comment: <Node>
-
-[type_names]
-N0: S3 → T1  ; Q
-
-[entrypoints]
-Q = 0 :: T1
-
-[instructions]
-Q:
-  0   !   (program)                         1
-  1  └‣─  (comment =~ /^\/\*..\*\/$/)       3           [Node RecordSet(M0 comment)]
-  3  ─‣┘  _                                 4
-  4       return
---------------------- TRACE ----------------------
-Q:
-  0   !   (program)                         1
-      ●   (program)
-  1  └‣─  (comment =~ /^\/\*..\*\/$/)       3           [Node RecordSet(M0 comment)]
-      ●   (comment) "/*\r\u{2028}*/"
-  3  ─‣┘  _                                 4
-      ●   (program)
-  4   ◀   return                            ◼

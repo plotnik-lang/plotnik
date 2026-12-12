@@ -1,0 +1,12 @@
+(program) @source :: text
+--------------------- INPUT ----------------------
+x;
+--------------------- OUTPUT ---------------------
+{
+  "source": "x;"
+}
+--------------------- TRACE ----------------------
+<expression>:
+  0   !   (program)                         2           [NodeText RecordSet(M0 source)]
+      ●   (program)
+  2   ◀   return                            ◼

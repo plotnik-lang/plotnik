@@ -8,32 +8,3 @@ Q = (program) @p
     "text": ""
   }
 }
--------------------- BYTECODE --------------------
-[strings]
-S0 "Beauty will save the world"
-S1 "p"
-S2 "Q"
-S3 "program"
-
-[type_defs]
-T0 = <Node>
-T1 = Record  M0:1  ; { p }
-
-[type_members]
-M0: S1 → T0  ; p: <Node>
-
-[type_names]
-N0: S2 → T1  ; Q
-
-[entrypoints]
-Q = 0 :: T1
-
-[instructions]
-Q:
-  0   !   (program)                         2           [Node RecordSet(M0 p)]
-  2       return
---------------------- TRACE ----------------------
-Q:
-  0   !   (program)                         2           [Node RecordSet(M0 p)]
-      ●   (program)
-  2   ◀   return                            ◼

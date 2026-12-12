@@ -1,0 +1,21 @@
+[(program (comment)) (program (expression_statement))]
+--------------------- INPUT ----------------------
+x;
+--------------------- OUTPUT ---------------------
+null
+--------------------- TRACE ----------------------
+<expression>:
+  0  -ε-                                    5, 7
+  5   !   (program)                         3
+      ●   (program)
+  3  └‣─  (comment)                         4
+      ○   (expression_statement)
+      ○   no candidate
+  0  ❮❮❮
+  7   !   (program)                         6
+      ●   (program)
+  6  └‣─  (expression_statement)            4
+      ●   (expression_statement)
+  4  ─‣┘  _                                 2
+      ●   (program)
+  2   ◀   return                            ◼
