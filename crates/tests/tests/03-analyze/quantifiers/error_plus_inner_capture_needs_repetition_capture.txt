@@ -1,0 +1,23 @@
+Q = (program
+  (expression_statement
+    (identifier) @id
+  )+
+)
+------------------ DIAGNOSTICS -------------------
+error: captures `@id` repeat with `+` but are not collected into a list
+ --> query.ptk:2:3
+  |
+2 | /   (expression_statement
+3 | |     (identifier) @id
+4 | |   )+
+  | |____^
+  |
+help: collect one record per repetition in `@items`
+  |
+2 |   (expression_statement
+3 |     (identifier) @id
+4 ~   )+ @items
+  |
+help: append `@_` instead if the repeated result should be discarded
+------------------ DEFINITIONS -------------------
+Q

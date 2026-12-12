@@ -1,0 +1,24 @@
+Q = (program
+  [
+    (expression_statement)
+    {
+      (lexical_declaration)
+      (debugger_statement)
+    }
+  ]* @items
+)
+------------------ DIAGNOSTICS -------------------
+error: `@items` cannot collect `[ (expression_statement) { (lexical_declaration) (debugger_statement) } ]*` because one repetition does not produce one node or value
+ --> query.ptk:2:3
+  |
+2 | /   [
+3 | |     (expression_statement)
+4 | |     {
+5 | |       (lexical_declaration)
+... |
+8 | |   ]* @items
+  | |____^
+  |
+help: make each repetition produce a record by changing `(expression_statement)` to `(expression_statement) @items_item`
+------------------ DEFINITIONS -------------------
+Q

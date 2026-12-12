@@ -1,0 +1,19 @@
+Q = (program
+  {
+    (expression_statement)
+    (debugger_statement)
+  }* @rows
+)
+------------------ DIAGNOSTICS -------------------
+error: `@rows` cannot collect `{ (expression_statement) (debugger_statement) }*` because one repetition does not produce one node or value
+ --> query.ptk:2:3
+  |
+2 | /   {
+3 | |     (expression_statement)
+4 | |     (debugger_statement)
+5 | |   }* @rows
+  | |____^
+  |
+help: make each repetition produce a record by changing `(expression_statement)` to `(expression_statement) @rows_item`
+------------------ DEFINITIONS -------------------
+Q

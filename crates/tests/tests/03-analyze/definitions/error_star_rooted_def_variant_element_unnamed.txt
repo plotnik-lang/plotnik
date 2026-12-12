@@ -1,0 +1,16 @@
+Bad = [
+  A: (identifier) @id
+]*
+------------------ DIAGNOSTICS -------------------
+error: definition `Bad` names the list, but its element `[ A: (identifier) @id ]` is a labeled alternation without a type name
+ --> query.ptk:1:7
+  |
+1 |   Bad = [
+  |  _______^
+2 | |   A: (identifier) @id
+3 | | ]*
+  | |__^
+  |
+help: move `[ A: (identifier) @id ]` into its own named definition, then apply `*` to a reference to that definition
+------------------ DEFINITIONS -------------------
+Bad
