@@ -2,17 +2,6 @@ Q = (binary_expression
   (identifier) @a
   (number) @b
 )
----------------------- NFA -----------------------
-[entrypoints]
-Q = 2
-
-[transitions]
-Q:
-  1       return
-  2   !   (binary_expression)               5
-  3  ─‣┘  _                                 1
-  4  ─‣─  (number)                          3           [Node RecordSet(b)]
-  5  └‣─  (identifier)                      4           [Node RecordSet(a)]
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

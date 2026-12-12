@@ -18,20 +18,6 @@ rules:
       - {type: STRING, value: "("}
       - {type: STRING, value: ")"}
   id: {type: PATTERN, value: "[a-z]+"}
----------------------- NFA -----------------------
-[entrypoints]
-Q = 02
-
-[transitions]
-Q:
-  01       return
-  02   !   (stmt)                           12, 06
-  05  !─┘  _                                01
-  06  └─!  (id)                             05
-  07   !   (id)                             05
-  09  ──!  _                                07, 09
-  12  └─!  (call == "f()")                  13, 09
-  13  ──!  (call == "f()")                  13, 09
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

@@ -4,22 +4,6 @@ Q = (program
     Debugger: (debugger_statement) @debugger
   ]+ @statements
 )
----------------------- NFA -----------------------
-[entrypoints]
-Q = 02
-
-[transitions]
-Q:
-  01       return
-  02   !   (program)                        11
-  03  ─‣┘  _                                01          [ListClose RecordSet(statements)]
-  06   !   (expression_statement)           10, 03      [VariantOpen(Expression) Node RecordSet(expression) VariantClose ArrayPush]
-  07   !   (debugger_statement)             10, 03      [VariantOpen(Debugger) Node RecordSet(debugger) VariantClose ArrayPush]
-  08   !   switch
-             (expression_statement)         06
-             (debugger_statement)           07
-  10  ──!  _                                08, 10
-  11  └─!  _                                08, 10      [ListOpen]
 -------------------- BYTECODE --------------------
 [strings]
 S00 "Beauty will save the world"

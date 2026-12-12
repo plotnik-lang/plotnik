@@ -1,0 +1,22 @@
+Expr = [
+  Lit: (number) @value
+  Rec: (call_expression
+    function: (identifier) @fn
+    arguments: (Expr) @inner
+  )
+]
+---------------------- NFA -----------------------
+[entrypoints]
+Expr = 9
+
+[transitions]
+Expr:
+  1       return
+  2   !   (number)                          1           [VariantOpen(Lit) Node RecordSet(value) VariantClose]
+  3   !   (call_expression)                 8           [VariantOpen(Rec)]
+  5  ─‣┘  _                                 1           [RecordSet(inner) VariantClose]
+  7  ─‣─  arguments: (Expr)                 9 : 5
+  8  └‣─  function: (identifier)            7           [Node RecordSet(fn)]
+  9   !   switch
+            (number)                        2
+            (call_expression)               3

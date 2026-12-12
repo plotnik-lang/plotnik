@@ -2,19 +2,6 @@ Q = (array
   (identifier)*
   .
 )
----------------------- NFA -----------------------
-[entrypoints]
-Q = 02
-
-[transitions]
-Q:
-  01       return
-  02   !   (array)                          11, 05
-  05  └•┘  _                                01
-  06  ─•┘  _                                01
-  08   !   (identifier)                     10, 06
-  10  ──!  _                                08, 10
-  11  └─!  _                                08, 10
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

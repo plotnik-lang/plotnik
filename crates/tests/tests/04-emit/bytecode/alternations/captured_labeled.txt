@@ -2,18 +2,6 @@ Q = [
   A: (identifier) @a
   B: (number) @b
 ] @item
----------------------- NFA -----------------------
-[entrypoints]
-Q = 5
-
-[transitions]
-Q:
-  1       return
-  3   !   (identifier)                      1           [VariantOpen(A) Node RecordSet(a) VariantClose RecordSet(item)]
-  4   !   (number)                          1           [VariantOpen(B) Node RecordSet(b) VariantClose RecordSet(item)]
-  5   !   switch
-            (identifier)                    3
-            (number)                        4
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

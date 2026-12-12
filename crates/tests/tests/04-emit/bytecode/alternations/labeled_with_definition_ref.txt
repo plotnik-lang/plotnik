@@ -4,23 +4,6 @@ Q = [
   A: (Inner)
   B: (number) @b
 ] @item
----------------------- NFA -----------------------
-[entrypoints]
-Inner = 02
-Q     = 03
-
-[transitions]
-Inner:
-  01       return
-  02   !   (identifier)                     01          [Node RecordSet(name)]
-
-Q:
-  03  -ε-                                   09, 10
-  04       return
-  06  -ε-                                   04          [SuppressEnd VariantClose RecordSet(item)]
-  07   !   (Inner)                          02 : 06
-  09  -ε-                                   07          [VariantOpen(A) SuppressBegin]
-  10   !   (number)                         04          [VariantOpen(B) Node RecordSet(b) VariantClose RecordSet(item)]
 -------------------- BYTECODE --------------------
 [strings]
 S00 "Beauty will save the world"

@@ -5,30 +5,6 @@ Test = (array
   .
   (string) @next
 )
----------------------- NFA -----------------------
-[entrypoints]
-Comma = 02
-Test  = 05
-
-[transitions]
-Comma:
-  01       return
-  02   !   ","                              01
-
-Test:
-  04       return
-  05   !   (array)                          14
-  06  ─‣┘  _                                04
-  07  ─◦─  (string)                         06          [Node RecordSet(next)]
-
-Comma (consuming, routed Down):
-  09       return
-  10   !   ","                              09
-  12  ──!  _                                10, 12
-  13  └─!  _                                10, 12
-
-Test:
-  14       (Comma (consuming, routed Down))  13 : 07
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

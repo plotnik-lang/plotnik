@@ -4,31 +4,6 @@ Even = [
   (number) @leaf
   (array (Odd) @next)
 ]
----------------------- NFA -----------------------
-[entrypoints]
-Even = 17
-Odd  = 07
-
-[transitions]
-Even:
-  01       return
-  02   !   (number)                         01          [Absent RecordSet(next) Node RecordSet(leaf)]
-  03   !   (array)                          15          [Absent RecordSet(leaf) RecordOpen]
-  04  ─‣┘  _                                01          [RecordSet(next)]
-
-Odd:
-  06       return
-  07   !   (array)                          11          [RecordOpen]
-  08  ─‣┘  _                                06          [RecordSet(next)]
-  10  -ε-                                   08          [RecordClose]
-  11  └‣─  (Even)                           17 : 10
-
-Even:
-  14  -ε-                                   04          [RecordClose]
-  15  └‣─  (Odd)                            07 : 14
-  17   !   switch
-             (number)                       02
-             (array)                        03
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

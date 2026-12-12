@@ -4,23 +4,6 @@ Q = (program
   (expression_statement (Inner) @v)
 )
 ---------------- INPUT (index.ts) ----------------
----------------------- NFA -----------------------
-[entrypoints]
-Inner = 02
-Q     = 05
-
-[transitions]
-Inner:
-  01       return
-  02   !   (identifier)                     01          [Node RecordSet(x)]
-
-Q:
-  04       return
-  05   !   (program)                        07
-  07  └‣─  (expression_statement)           11          [RecordOpen]
-  08  ─‣┘² _                                04          [RecordSet(v)]
-  10  -ε-                                   08          [RecordClose]
-  11  └‣─  (Inner)                          02 : 10
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

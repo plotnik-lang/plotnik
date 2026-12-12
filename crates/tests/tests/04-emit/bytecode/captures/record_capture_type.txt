@@ -1,14 +1,6 @@
 Q = {
   (identifier) @fn
 } @outer :: FunctionInfo
----------------------- NFA -----------------------
-[entrypoints]
-Q = 3
-
-[transitions]
-Q:
-  1       return
-  3   !   (identifier)                      1           [RecordOpen Node RecordSet(fn) RecordClose RecordSet(outer)]
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

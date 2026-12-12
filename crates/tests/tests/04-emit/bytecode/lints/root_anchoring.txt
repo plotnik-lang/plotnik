@@ -15,28 +15,6 @@ warning: entrypoint `Bad` cannot match the `program` syntax-tree root
   |       ^^^^^^^^^^^^^^^^^
   |
 help: start with a `program` node pattern
----------------------- NFA -----------------------
-[entrypoints]
-Bad  = 15
-Leaf = 02
-Q    = 05
-
-[transitions]
-Leaf:
-  01       return
-  02   !   (identifier)                     01          [Node RecordSet(id)]
-
-Q:
-  04       return
-  05   !   (program)                        07
-  07  └‣─  (expression_statement)           11          [RecordOpen]
-  08  ─‣┘² _                                04          [RecordSet(leaf)]
-  10  -ε-                                   08          [RecordClose]
-  11  └‣─  (Leaf)                           02 : 10
-
-Bad:
-  14       return
-  15   !   (identifier)                     14          [Node RecordSet(bad)]
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

@@ -4,29 +4,6 @@ Nested = [
 ]
 
 Q = (array (Nested) @top)
----------------------- NFA -----------------------
-[entrypoints]
-Nested = 09
-Q      = 12
-
-[transitions]
-Nested:
-  01       return
-  02   !   (identifier)                     01          [Absent RecordSet(inner) Node RecordSet(leaf)]
-  03   !   (array)                          07          [Absent RecordSet(leaf) RecordOpen]
-  04  ─‣┘  _                                01          [RecordSet(inner)]
-  06  -ε-                                   04          [RecordClose]
-  07  └‣─  (Nested)                         09 : 06
-  09   !   switch
-             (identifier)                   02
-             (array)                        03
-
-Q:
-  11       return
-  12   !   (array)                          16          [RecordOpen]
-  13  ─‣┘  _                                11          [RecordSet(top)]
-  15  -ε-                                   13          [RecordClose]
-  16  └‣─  (Nested)                         09 : 15
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

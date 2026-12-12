@@ -5,19 +5,6 @@ Q = (program
     (function_declaration) @f
   }
 )
----------------------- NFA -----------------------
-[entrypoints]
-Q = 2
-
-[transitions]
-Q:
-  1       return
-  2   !   (program)                         8
-  3  ─‣┘  _                                 1
-  4  ─•─  (function_declaration)            3           [Node RecordSet(f)]
-  5   !   (comment)                         4           [Node RecordSet(c)]
-  7  ──!  _                                 5, 7
-  8  └─!  _                                 5, 7
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

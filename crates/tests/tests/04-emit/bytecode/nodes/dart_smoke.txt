@@ -1,13 +1,5 @@
 Q = (list_literal) @list
 --------------- INPUT (index.dart) ---------------
----------------------- NFA -----------------------
-[entrypoints]
-Q = 2
-
-[transitions]
-Q:
-  1       return
-  2   !   (list_literal)                    1           [Node RecordSet(list)]
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

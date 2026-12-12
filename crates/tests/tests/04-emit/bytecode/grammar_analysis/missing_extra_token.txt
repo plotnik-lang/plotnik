@@ -6,14 +6,6 @@ rules:
   file: {type: SYMBOL, name: id}
   id: {type: PATTERN, value: "[a-z]+"}
   comment: {type: PATTERN, value: "#[^\n]*"}
----------------------- NFA -----------------------
-[entrypoints]
-Q = 2
-
-[transitions]
-Q:
-  1       return
-  2   !   (MISSING comment)                 1
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

@@ -8,30 +8,6 @@ Q = [
   (array) @g
   (object) @h
 ]
----------------------- NFA -----------------------
-[entrypoints]
-Q = 10
-
-[transitions]
-Q:
-  01       return
-  02   !   (identifier)                     01          [Absent RecordSet(b) Absent RecordSet(c) Absent RecordSet(d) Absent RecordSet(e) Absent RecordSet(f) Absent RecordSet(g) Absent RecordSet(h) Node RecordSet(a)]
-  03   !   (number)                         01          [Absent RecordSet(a) Absent RecordSet(c) Absent RecordSet(d) Absent RecordSet(e) Absent RecordSet(f) Absent RecordSet(g) Absent RecordSet(h) Node RecordSet(b)]
-  04   !   (string)                         01          [Absent RecordSet(a) Absent RecordSet(b) Absent RecordSet(d) Absent RecordSet(e) Absent RecordSet(f) Absent RecordSet(g) Absent RecordSet(h) Node RecordSet(c)]
-  05   !   (binary_expression)              01          [Absent RecordSet(a) Absent RecordSet(b) Absent RecordSet(c) Absent RecordSet(e) Absent RecordSet(f) Absent RecordSet(g) Absent RecordSet(h) Node RecordSet(d)]
-  06   !   (call_expression)                01          [Absent RecordSet(a) Absent RecordSet(b) Absent RecordSet(c) Absent RecordSet(d) Absent RecordSet(f) Absent RecordSet(g) Absent RecordSet(h) Node RecordSet(e)]
-  07   !   (member_expression)              01          [Absent RecordSet(a) Absent RecordSet(b) Absent RecordSet(c) Absent RecordSet(d) Absent RecordSet(e) Absent RecordSet(g) Absent RecordSet(h) Node RecordSet(f)]
-  08   !   (array)                          01          [Absent RecordSet(a) Absent RecordSet(b) Absent RecordSet(c) Absent RecordSet(d) Absent RecordSet(e) Absent RecordSet(f) Absent RecordSet(h) Node RecordSet(g)]
-  09   !   (object)                         01          [Absent RecordSet(a) Absent RecordSet(b) Absent RecordSet(c) Absent RecordSet(d) Absent RecordSet(e) Absent RecordSet(f) Absent RecordSet(g) Node RecordSet(h)]
-  10   !   switch
-             (identifier)                   02
-             (number)                       03
-             (string)                       04
-             (binary_expression)            05
-             (call_expression)              06
-             (member_expression)            07
-             (array)                        08
-             (object)                       09
 -------------------- BYTECODE --------------------
 [strings]
 S00 "Beauty will save the world"

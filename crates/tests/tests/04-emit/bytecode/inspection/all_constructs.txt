@@ -18,37 +18,6 @@ Q = (program
   }
 )
 ---------------- INPUT (index.ts) ----------------
----------------------- NFA -----------------------
-[entrypoints]
-Q     = 07
-Value = 04
-
-[transitions]
-Value:
-  01       return
-  02   !   (identifier)                     01          [VariantOpen(Id) Node RecordSet(id) VariantClose]
-  03   !   (number)                         01          [VariantOpen(Num) Node RecordSet(num) VariantClose]
-  04   !   switch
-             (identifier)                   02
-             (number)                       03
-
-Q:
-  06       return
-  07   !   (program)                        37, 09
-  08  ─‣┘  _                                06
-  09  └‣─  (lexical_declaration)            11          [Node RecordSet(decl)]
-  11  └‣─  (variable_declarator)            20
-  12  ─‣┘² _                                08
-  13  -ε-                                   12          [SuppressEnd]
-  14   !   (Value)                          04 : 13
-  16  -ε-                                   14          [Absent RecordSet(str) SuppressBegin]
-  17   !   (string)                         12          [Node RecordSet(str)]
-  19  ─‣─  value: _                         16, 17
-  20  └‣─  name: (identifier)               19          [Node RecordSet(name)]
-  21  ─‣─  (lexical_declaration)            11          [Node RecordSet(decl)]
-  34   !   (expression_statement)           36, 21
-  36  ──!  _                                34, 36
-  37  └─!  _                                34, 36
 -------------------- BYTECODE --------------------
 [strings]
 S00 "Beauty will save the world"

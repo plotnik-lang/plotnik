@@ -4,23 +4,6 @@ Q = (program
   )* @funcs
 )
 ---------------- INPUT (index.ts) ----------------
----------------------- NFA -----------------------
-[entrypoints]
-Q = 02
-
-[transitions]
-Q:
-  01       return
-  02   !   (program)                        19
-  03  ─‣┘  _                                01          [ListClose RecordSet(funcs)]
-  05  -ε-                                   01          [ListClose RecordSet(funcs)]
-  07  -ε-                                   13, 03      [RecordClose ArrayPush]
-  08   !   (function_declaration)           10          [RecordOpen]
-  09  ─‣┘  _                                07
-  10  └‣─  name: (identifier)               09          [Node RecordSet(name)]
-  13  ──!  _                                08, 13
-  14  └─!  _                                08, 13
-  19  -ε-                                   14, 05      [ListOpen]
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

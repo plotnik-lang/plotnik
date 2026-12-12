@@ -1,13 +1,5 @@
 Q = (interface_declaration) @decl
 ---------------- INPUT (index.ts) ----------------
----------------------- NFA -----------------------
-[entrypoints]
-Q = 2
-
-[transitions]
-Q:
-  1       return
-  2   !   (interface_declaration)           1           [Node RecordSet(decl)]
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

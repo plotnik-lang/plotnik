@@ -4,22 +4,6 @@ Q = (array
     (number) @b
   }* @items
 )
----------------------- NFA -----------------------
-[entrypoints]
-Q = 02
-
-[transitions]
-Q:
-  01       return
-  02   !   (array)                          18
-  03  ─‣┘  _                                01          [ListClose RecordSet(items)]
-  05  -ε-                                   01          [ListClose RecordSet(items)]
-  07  -ε-                                   12, 03      [RecordClose ArrayPush]
-  08  ─‣─  (number)                         07          [Node RecordSet(b)]
-  09   !   (identifier)                     08          [RecordOpen Node RecordSet(a)]
-  12  ──!  _                                09, 12
-  13  └─!  _                                09, 12
-  18  -ε-                                   13, 05      [ListOpen]
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

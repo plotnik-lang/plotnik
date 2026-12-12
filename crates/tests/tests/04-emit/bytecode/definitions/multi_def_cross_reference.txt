@@ -9,31 +9,6 @@ Assignment = (assignment_expression
   left: (identifier) @target
   right: (Expression) @value
 )
----------------------- NFA -----------------------
-[entrypoints]
-Assignment = 10
-Expression = 07
-Ident      = 02
-
-[transitions]
-Ident:
-  01       return
-  02   !   (identifier)                     01          [Node RecordSet(name)]
-
-Expression:
-  04       return
-  05   !   (number)                         04          [VariantOpen(Literal) Node RecordSet(value) VariantClose]
-  06   !   (identifier)                     04          [VariantOpen(Variable) Node RecordSet(name) VariantClose]
-  07   !   switch
-             (number)                       05
-             (identifier)                   06
-
-Assignment:
-  09       return
-  10   !   (assignment_expression)          14
-  11  ─‣┘  _                                09          [RecordSet(value)]
-  13  ─‣─  right: (Expression)              07 : 11
-  14  └‣─  left: (identifier)               13          [Node RecordSet(target)]
 -------------------- BYTECODE --------------------
 [strings]
 S00 "Beauty will save the world"

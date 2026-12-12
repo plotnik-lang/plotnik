@@ -15,19 +15,6 @@ rules:
       - {type: STRING, value: ","}
       - {type: SYMBOL, name: id}
   id: {type: PATTERN, value: "[a-z]+"}
----------------------- NFA -----------------------
-[entrypoints]
-Q = 02
-
-[transitions]
-Q:
-  01       return
-  02   !   (pair)                           17, 18
-  08  !─┘  _                                01
-  11  ─‣─  (id)                             11, 12, 08
-  12  ─‣─  ","                              11, 12, 08
-  17  └─!  (id)                             11, 12, 08
-  18  └─!  ","                              11, 12, 08
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

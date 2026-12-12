@@ -6,26 +6,6 @@ Q = (object
     ] @item
   }* @items
 )
----------------------- NFA -----------------------
-[entrypoints]
-Q = 02
-
-[transitions]
-Q:
-  01       return
-  02   !   (object)                         20
-  03  ─‣┘  _                                01          [ListClose RecordSet(items)]
-  05  -ε-                                   01          [ListClose RecordSet(items)]
-  07  -ε-                                   14, 03      [RecordClose ArrayPush]
-  09   !   (pair)                           07          [VariantOpen(A) Node RecordSet(a) VariantClose RecordSet(item)]
-  10   !   (shorthand_property_identifier)  07          [VariantOpen(B) Node RecordSet(b) VariantClose RecordSet(item)]
-  11   !   switch
-             (pair)                         09
-             (shorthand_property_identifier)  10
-  12  -ε-                                   11          [RecordOpen]
-  14  ──!  _                                12, 14
-  15  └─!  _                                12, 14
-  20  -ε-                                   15, 05      [ListOpen]
 -------------------- BYTECODE --------------------
 [strings]
 S00 "Beauty will save the world"

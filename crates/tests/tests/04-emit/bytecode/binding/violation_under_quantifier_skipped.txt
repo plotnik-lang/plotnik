@@ -3,23 +3,6 @@ Q = (program
     (class_declaration)
   )* @x
 )
----------------------- NFA -----------------------
-[entrypoints]
-Q = 02
-
-[transitions]
-Q:
-  01       return
-  02   !   (program)                        18
-  03  ─‣┘  _                                01          [ListClose RecordSet(x)]
-  05  -ε-                                   01          [ListClose RecordSet(x)]
-  07   !   (function_declaration)           10          [Node]
-  08  -ε-                                   12, 03      [ArrayPush]
-  09  ─‣┘  _                                08
-  10  └‣─  (class_declaration)              09
-  12  ──!  _                                07, 12
-  13  └─!  _                                07, 12
-  18  -ε-                                   13, 05      [ListOpen]
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

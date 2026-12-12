@@ -9,18 +9,6 @@ rules:
     name: name
     content: {type: SYMBOL, name: id}
   id: {type: PATTERN, value: "[a-z]+"}
----------------------- NFA -----------------------
-[entrypoints]
-Q = 4
-
-[transitions]
-Q:
-  1       return
-  2   !   (param -name)                     1
-  3   !   (id)                              1
-  4   !   switch
-            (param)                         2
-            (id)                            3
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

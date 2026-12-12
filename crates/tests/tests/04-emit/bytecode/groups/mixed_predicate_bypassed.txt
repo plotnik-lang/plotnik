@@ -5,25 +5,6 @@ Q = (program
   ]
 )
 --------------- INPUT (input.txt) ----------------
----------------------- NFA -----------------------
-[entrypoints]
-Q = 02
-
-[transitions]
-Q:
-  01       return
-  02   !   (program)                        13
-  03  ─‣┘  _                                01
-  04   !   (_ == "unit")                    03
-  05   !   (value__leaf)                    04
-  06   !   (value__group)                   04
-  07   !   switch
-             (value__leaf)                  05
-             (value__group)                 06
-  08   !   (_)                              07
-  09   !   (plain)                          03
-  12  ──!  _                                08, 09, 12
-  13  └─!  _                                08, 09, 12
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

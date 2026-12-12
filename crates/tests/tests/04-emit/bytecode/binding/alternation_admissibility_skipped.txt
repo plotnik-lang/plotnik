@@ -4,21 +4,6 @@ Q = (function_declaration
     (class_declaration) @b
   ]
 )
----------------------- NFA -----------------------
-[entrypoints]
-Q = 2
-
-[transitions]
-Q:
-  1       return
-  2   !   (function_declaration)            7
-  3  ─‣┘  _                                 1
-  4   !   (statement_block)                 3           [Absent RecordSet(b) Node RecordSet(a)]
-  5   !   (class_declaration)               3           [Absent RecordSet(a) Node RecordSet(b)]
-  6   !   switch
-            (statement_block)               4
-            (class_declaration)             5
-  7  └‣─  body: _                           6
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

@@ -20,26 +20,6 @@ Value = [
   (id)
   (num)
 ]
----------------------- NFA -----------------------
-[entrypoints]
-Q     = 07
-Value = 04
-
-[transitions]
-Value:
-  01       return
-  02   !   (id)                             01
-  03   !   (num)                            01
-  04   !   switch
-             (id)                           02
-             (num)                          03
-
-Q:
-  06       return
-  07   !   (assign)                         10
-  08  ─‣┘  _                                06
-  09  ─‣─  value: (Value)                   04 : 08
-  10  └‣─  name: (Value)                    04 : 09
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

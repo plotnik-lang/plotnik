@@ -6,10 +6,6 @@ Q = {
   .
   (identifier)
 }
----------------------- NFA -----------------------
-[entrypoints]
-
-[transitions]
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

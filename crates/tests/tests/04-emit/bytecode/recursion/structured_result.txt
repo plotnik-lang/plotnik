@@ -11,31 +11,6 @@ Expr = [
 Test = (program
   (expression_statement (Expr) @expr)
 )
----------------------- NFA -----------------------
-[entrypoints]
-Expr = 11
-Test = 14
-
-[transitions]
-Expr:
-  01       return
-  02   !   (number)                         01          [VariantOpen(Lit) Node RecordSet(value) VariantClose]
-  03   !   (call_expression)                10          [VariantOpen(Nested)]
-  05  ─‣┘  _                                01          [VariantClose]
-  06  ─‣─  arguments: (arguments)           09
-  07  ─‣┘  _                                05          [RecordSet(inner)]
-  09  └‣─  (Expr)                           11 : 07
-  10  └‣─  function: (identifier)           06          [Node RecordSet(fn)]
-  11   !   switch
-             (number)                       02
-             (call_expression)              03
-
-Test:
-  13       return
-  14   !   (program)                        16
-  16  └‣─  (expression_statement)           19
-  17  ─‣┘² _                                13          [RecordSet(expr)]
-  19  └‣─  (Expr)                           11 : 17
 -------------------- BYTECODE --------------------
 [strings]
 S00 "Beauty will save the world"

@@ -15,17 +15,6 @@ rules:
   id: {type: PATTERN, value: "[a-z]+"}
   num: {type: PATTERN, value: "[0-9]+"}
   comment: {type: PATTERN, value: "#[^\\n]*"}
----------------------- NFA -----------------------
-[entrypoints]
-Q = 2
-
-[transitions]
-Q:
-  1       return
-  2   !   (pair)                            5
-  3  ─‣┘  _                                 1
-  4  ─‣─  (num)                             3
-  5  └‣─  (comment)                         4
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

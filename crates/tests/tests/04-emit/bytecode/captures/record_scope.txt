@@ -2,10 +2,6 @@ Q = {
   (identifier) @a
   (number) @b
 } @item
----------------------- NFA -----------------------
-[entrypoints]
-
-[transitions]
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

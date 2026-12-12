@@ -4,21 +4,6 @@ Q = (call_expression
     (number) @num
   ]
 )
----------------------- NFA -----------------------
-[entrypoints]
-Q = 2
-
-[transitions]
-Q:
-  1       return
-  2   !   (call_expression)                 7
-  3  ─‣┘  _                                 1
-  4   !   (identifier)                      3           [Absent RecordSet(num) Node RecordSet(fn)]
-  5   !   (number)                          3           [Absent RecordSet(fn) Node RecordSet(num)]
-  6   !   switch
-            (identifier)                    4
-            (number)                        5
-  7  └‣─  function: _                       6
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

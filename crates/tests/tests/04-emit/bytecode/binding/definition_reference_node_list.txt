@@ -3,24 +3,6 @@ Func = (function_declaration)
 Q = (program
   (Func)+ @funcs
 )
----------------------- NFA -----------------------
-[entrypoints]
-Func = 02
-Q    = 05
-
-[transitions]
-Func:
-  01       return
-  02   !   (function_declaration)           01
-
-Q:
-  04       return
-  05   !   (program)                        13
-  06  ─‣┘  _                                04          [ListClose RecordSet(funcs)]
-  09  -ε-                                   12, 06      [Node ArrayPush]
-  10   !   (Func)                           02 : 09
-  12  ──!  _                                10, 12
-  13  └─!  _                                10, 12      [ListOpen]
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

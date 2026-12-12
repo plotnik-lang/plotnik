@@ -3,19 +3,6 @@ Q = (binary_expression
   .
   ["+"]
 )
----------------------- NFA -----------------------
-[entrypoints]
-Q = 2
-
-[transitions]
-Q:
-  1       return
-  2   !   (binary_expression)               8
-  3  ─‣┘  _                                 1
-  4  ─◦─  "+"                               3
-  5   !   (identifier)                      4
-  7  ──!  _                                 5, 7
-  8  └─!  _                                 5, 7
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

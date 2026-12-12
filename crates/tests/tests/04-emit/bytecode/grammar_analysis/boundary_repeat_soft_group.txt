@@ -22,19 +22,6 @@ rules:
       - {type: STRING, value: "("}
       - {type: STRING, value: ")"}
   id: {type: PATTERN, value: "[a-z]+"}
----------------------- NFA -----------------------
-[entrypoints]
-Q = 02
-
-[transitions]
-Q:
-  01       return
-  02   !   (file)                           09
-  05  !─┘  _                                01
-  07  ─‣─  ")"                              12, 05
-  08  ─‣─  "("                              07
-  09  └•─  (id)                             08
-  12  ─•─  (id)                             08
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

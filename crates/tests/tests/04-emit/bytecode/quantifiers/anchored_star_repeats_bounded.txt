@@ -2,19 +2,6 @@ Q = (array
   .
   (identifier)* @ids
 )
----------------------- NFA -----------------------
-[entrypoints]
-Q = 02
-
-[transitions]
-Q:
-  01       return
-  02   !   (array)                          12
-  04  ─‣┘  _                                01          [ListClose RecordSet(ids)]
-  05  └•┘  _                                01          [ListClose RecordSet(ids)]
-  09  └•─  (identifier)                     10, 04      [Node ArrayPush]
-  10  ─•─  (identifier)                     10, 04      [Node ArrayPush]
-  12  -ε-                                   09, 05      [ListOpen]
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

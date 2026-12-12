@@ -5,31 +5,6 @@ Captured = (program
   (expression_statement (Name) @item)
 )
 ---------------- INPUT (index.ts) ----------------
----------------------- NFA -----------------------
-[entrypoints]
-Bare     = 05
-Captured = 14
-Name     = 02
-
-[transitions]
-Name:
-  01       return
-  02   !   (identifier)                     01          [Node RecordSet(name)]
-
-Bare:
-  04       return
-  05   !   (program)                        07
-  07  └‣─  (expression_statement)           10          [SuppressBegin]
-  08  ─‣┘² _                                04          [SuppressEnd]
-  10  └‣─  (Name)                           02 : 08
-
-Captured:
-  13       return
-  14   !   (program)                        16
-  16  └‣─  (expression_statement)           20          [RecordOpen]
-  17  ─‣┘² _                                13          [RecordSet(item)]
-  19  -ε-                                   17          [RecordClose]
-  20  └‣─  (Name)                           02 : 19
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

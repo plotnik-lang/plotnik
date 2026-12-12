@@ -6,29 +6,6 @@ Rec = [
 ]
 
 Q = (Rec)
----------------------- NFA -----------------------
-[entrypoints]
-Q   = 11
-Rec = 10
-
-[transitions]
-Rec:
-  01       return
-  02   !   (program)                        05          [VariantOpen(A)]
-  04  ─‣┘  _                                01          [VariantClose]
-  05  └‣─  (expression_statement)           08
-  06  ─‣┘  _                                04          [RecordSet(inner)]
-  08  └‣─  (Rec)                            10 : 06
-  09   !   (identifier)                     01          [VariantOpen(B) Node RecordSet(id) VariantClose]
-  10   !   switch
-             (program)                      02
-             (identifier)                   09
-
-Q:
-  11  -ε-                                   14          [SuppressBegin]
-  12       return
-  13  -ε-                                   12          [SuppressEnd]
-  14   !   (Rec)                            10 : 13
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

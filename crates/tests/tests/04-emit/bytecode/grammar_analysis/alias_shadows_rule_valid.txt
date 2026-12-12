@@ -22,27 +22,6 @@ rules:
       - {type: STRING, value: ")"}
   id: {type: PATTERN, value: "[a-z]+"}
   num: {type: PATTERN, value: "[0-9]+"}
----------------------- NFA -----------------------
-[entrypoints]
-Body    = 06
-Missing = 11
-Token   = 02
-
-[transitions]
-Token:
-  01       return
-  02   !   (group)                          03
-  03  └!┘  _                                01
-
-Body:
-  05       return
-  06   !   (term)                           08
-  07  ─‣┘  _                                05
-  08  └‣─  (num)                            07
-
-Missing:
-  10       return
-  11   !   (MISSING group)                  10
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

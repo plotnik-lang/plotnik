@@ -1,18 +1,6 @@
 Q = (program
   [(expression_statement) @expr]
 )
----------------------- NFA -----------------------
-[entrypoints]
-Q = 2
-
-[transitions]
-Q:
-  1       return
-  2   !   (program)                         7
-  3  ─‣┘  _                                 1
-  4   !   (expression_statement)            3           [Node RecordSet(expr)]
-  6  ──!  _                                 4, 6
-  7  └─!  _                                 4, 6
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

@@ -20,25 +20,6 @@ rules:
       - {type: SYMBOL, name: id}
       - {type: STRING, value: ")"}
   id: {type: PATTERN, value: "[a-z]+"}
----------------------- NFA -----------------------
-[entrypoints]
-Group = 08
-Leaf  = 02
-
-[transitions]
-Leaf:
-  01       return
-  02   !   (expr)                           04
-  03  ─‣┘  _                                01
-  04  └‣─  (term)                           05
-  05  └!┘  _                                03
-
-Group:
-  07       return
-  08   !   (expr)                           10
-  10  └‣─  (term)                           12
-  11  ─‣┘² _                                07
-  12  └‣─  (id)                             11
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

@@ -5,30 +5,6 @@ Outer = (array
     (Inner) @item
   }* @items
 )
----------------------- NFA -----------------------
-[entrypoints]
-Inner = 02
-Outer = 07
-
-[transitions]
-Inner:
-  01       return
-  02   !   (call_expression)                04
-  03  ─‣┘  _                                01
-  04  └‣─  (identifier)                     03          [Node RecordSet(name)]
-
-Outer:
-  06       return
-  07   !   (array)                          25
-  08  ─‣┘  _                                06          [ListClose RecordSet(items)]
-  10  -ε-                                   06          [ListClose RecordSet(items)]
-  12  -ε-                                   19, 08      [RecordClose ArrayPush]
-  14  -ε-                                   12          [RecordClose RecordSet(item)]
-  15   !   (Inner)                          02 : 14
-  17  -ε-                                   15          [RecordOpen RecordOpen]
-  19  ──!  _                                17, 19
-  20  └─!  _                                17, 19
-  25  -ε-                                   20, 10      [ListOpen]
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

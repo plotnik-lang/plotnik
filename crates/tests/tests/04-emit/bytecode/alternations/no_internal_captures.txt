@@ -4,22 +4,6 @@ Q = (expression_statement
     (number)
   ] @x
 )
----------------------- NFA -----------------------
-[entrypoints]
-Q = 2
-
-[transitions]
-Q:
-  1       return
-  2   !   (expression_statement)            9
-  3  ─‣┘  _                                 1
-  4   !   (identifier)                      3           [Node RecordSet(x)]
-  5   !   (number)                          3           [Node RecordSet(x)]
-  6   !   switch
-            (identifier)                    4
-            (number)                        5
-  8  ──!  _                                 6, 8
-  9  └─!  _                                 6, 8
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

@@ -15,15 +15,6 @@ Q = {
     } @g
   } @h
 }
----------------------- NFA -----------------------
-[entrypoints]
-Q = 0
-
-[transitions]
-Q:
-  0  -ε-                                    9           [RecordOpen RecordOpen RecordOpen RecordOpen RecordOpen RecordOpen]
-  1       return
-  9   !   (identifier)                      1           [RecordOpen Node RecordSet(a) RecordClose RecordSet(b) RecordClose RecordSet(c) RecordClose RecordSet(d) RecordClose RecordSet(e) RecordClose RecordSet(f) RecordClose RecordSet(g) RecordClose RecordSet(h)]
 -------------------- BYTECODE --------------------
 [strings]
 S00 "Beauty will save the world"

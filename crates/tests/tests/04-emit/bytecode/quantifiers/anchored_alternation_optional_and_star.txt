@@ -17,39 +17,6 @@ Star = (array
     (number)
   ]*
 )
----------------------- NFA -----------------------
-[entrypoints]
-Optional = 02
-Star     = 14
-
-[transitions]
-Optional:
-  01       return
-  02   !   (array)                          10, 01
-  03  ─‣┘  _                                01
-  04  ─•┘  _                                01
-  05   !   (identifier)                     04
-  06   !   (number)                         03
-  07   !   switch
-             (identifier)                   05
-             (number)                       06
-  09  ──!  _                                07, 09
-  10  └─!  _                                07, 09
-
-Star:
-  13       return
-  14   !   (array)                          33, 13
-  15  ─‣┘  _                                13
-  16  ─•┘  _                                13
-  19   !   (identifier)                     25, 26, 16
-  20   !   (number)                         23, 15
-  21   !   switch
-             (identifier)                   19
-             (number)                       20
-  23  ──!  _                                21, 23
-  25  ─•─  (identifier)                     25, 26, 16
-  26  ─•─  (number)                         23, 15
-  33  └─!  _                                21, 23
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

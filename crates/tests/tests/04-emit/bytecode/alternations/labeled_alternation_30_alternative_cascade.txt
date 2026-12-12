@@ -30,44 +30,6 @@ Q = [
   A28: (identifier) @x28
   A29: (identifier) @x29
 ]
----------------------- NFA -----------------------
-[entrypoints]
-Q = 00
-
-[transitions]
-Q:
-  00  -ε-                                   02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
-  01       return
-  02   !   (identifier)                     01          [VariantOpen(A0) Node RecordSet(x0) VariantClose]
-  03   !   (identifier)                     01          [VariantOpen(A1) Node RecordSet(x1) VariantClose]
-  04   !   (identifier)                     01          [VariantOpen(A2) Node RecordSet(x2) VariantClose]
-  05   !   (identifier)                     01          [VariantOpen(A3) Node RecordSet(x3) VariantClose]
-  06   !   (identifier)                     01          [VariantOpen(A4) Node RecordSet(x4) VariantClose]
-  07   !   (identifier)                     01          [VariantOpen(A5) Node RecordSet(x5) VariantClose]
-  08   !   (identifier)                     01          [VariantOpen(A6) Node RecordSet(x6) VariantClose]
-  09   !   (identifier)                     01          [VariantOpen(A7) Node RecordSet(x7) VariantClose]
-  10   !   (identifier)                     01          [VariantOpen(A8) Node RecordSet(x8) VariantClose]
-  11   !   (identifier)                     01          [VariantOpen(A9) Node RecordSet(x9) VariantClose]
-  12   !   (identifier)                     01          [VariantOpen(A10) Node RecordSet(x10) VariantClose]
-  13   !   (identifier)                     01          [VariantOpen(A11) Node RecordSet(x11) VariantClose]
-  14   !   (identifier)                     01          [VariantOpen(A12) Node RecordSet(x12) VariantClose]
-  15   !   (identifier)                     01          [VariantOpen(A13) Node RecordSet(x13) VariantClose]
-  16   !   (identifier)                     01          [VariantOpen(A14) Node RecordSet(x14) VariantClose]
-  17   !   (identifier)                     01          [VariantOpen(A15) Node RecordSet(x15) VariantClose]
-  18   !   (identifier)                     01          [VariantOpen(A16) Node RecordSet(x16) VariantClose]
-  19   !   (identifier)                     01          [VariantOpen(A17) Node RecordSet(x17) VariantClose]
-  20   !   (identifier)                     01          [VariantOpen(A18) Node RecordSet(x18) VariantClose]
-  21   !   (identifier)                     01          [VariantOpen(A19) Node RecordSet(x19) VariantClose]
-  22   !   (identifier)                     01          [VariantOpen(A20) Node RecordSet(x20) VariantClose]
-  23   !   (identifier)                     01          [VariantOpen(A21) Node RecordSet(x21) VariantClose]
-  24   !   (identifier)                     01          [VariantOpen(A22) Node RecordSet(x22) VariantClose]
-  25   !   (identifier)                     01          [VariantOpen(A23) Node RecordSet(x23) VariantClose]
-  26   !   (identifier)                     01          [VariantOpen(A24) Node RecordSet(x24) VariantClose]
-  27   !   (identifier)                     01          [VariantOpen(A25) Node RecordSet(x25) VariantClose]
-  28   !   (identifier)                     01          [VariantOpen(A26) Node RecordSet(x26) VariantClose]
-  29   !   (identifier)                     01          [VariantOpen(A27) Node RecordSet(x27) VariantClose]
-  30   !   (identifier)                     01          [VariantOpen(A28) Node RecordSet(x28) VariantClose]
-  31   !   (identifier)                     01          [VariantOpen(A29) Node RecordSet(x29) VariantClose]
 -------------------- BYTECODE --------------------
 [strings]
 S00 "Beauty will save the world"

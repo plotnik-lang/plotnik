@@ -12,49 +12,6 @@ B = {
 }
 
 Q = (program (B))
----------------------- NFA -----------------------
-[entrypoints]
-Q = 02
-
-[transitions]
-Q:
-  01       return
-  02   !   (program)                        39, 01, 53
-  03  ─‣┘  _                                01
-
-Body:
-  04  -ε-                                   31, 32
-  05       return
-
-B (split, routed Next):
-  06  -ε-                                   13, 08, 27
-  07       return
-  08       return p1
-  09  -ε-                                   07          [SuppressEnd]
-  10   !   (Body)                           04 : 09
-  11  -ε-                                   10          [SuppressBegin]
-  13  ──!  _                                11, 13
-  23  -ε-                                   13, 07      [SuppressEnd]
-  24   !   (Body)                           04 : 23
-  25  -ε-                                   24          [SuppressBegin]
-  27  ──!  _                                25, 27
-
-Body:
-  30       (B (split, routed Next))         06 : 05 / 05
-  31   !   (comment)                        30
-  32   !   (comment)                        05
-
-Q:
-  34  -ε-                                   03          [SuppressEnd]
-  35   !   (Body)                           04 : 34
-  36  -ε-                                   35          [SuppressBegin]
-  38  ──!  _                                36, 38
-  39  └─!  _                                36, 38
-  48  -ε-                                   38, 03      [SuppressEnd]
-  49   !   (Body)                           04 : 48
-  50  -ε-                                   49          [SuppressBegin]
-  52  ──!  _                                50, 52
-  53  └─!  _                                50, 52
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

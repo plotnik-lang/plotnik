@@ -2,18 +2,6 @@ Q = [
   (identifier)
   (number)
 ] @value
----------------------- NFA -----------------------
-[entrypoints]
-Q = 4
-
-[transitions]
-Q:
-  1       return
-  2   !   (identifier)                      1           [Node RecordSet(value)]
-  3   !   (number)                          1           [Node RecordSet(value)]
-  4   !   switch
-            (identifier)                    2
-            (number)                        3
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

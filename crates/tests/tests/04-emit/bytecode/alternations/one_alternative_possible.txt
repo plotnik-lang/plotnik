@@ -2,20 +2,6 @@ Q = [
   (function_declaration (program)) @fn
   (identifier) @id
 ]
----------------------- NFA -----------------------
-[entrypoints]
-Q = 6
-
-[transitions]
-Q:
-  1       return
-  2   !   (function_declaration)            4           [Absent RecordSet(id) Node RecordSet(fn)]
-  3  ─‣┘  _                                 1
-  4  └‣─  (program)                         3
-  5   !   (identifier)                      1           [Absent RecordSet(fn) Node RecordSet(id)]
-  6   !   switch
-            (function_declaration)          2
-            (identifier)                    5
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

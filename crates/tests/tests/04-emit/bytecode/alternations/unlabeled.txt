@@ -2,18 +2,6 @@ Q = [
   (identifier) @id
   (string) @str
 ]
----------------------- NFA -----------------------
-[entrypoints]
-Q = 4
-
-[transitions]
-Q:
-  1       return
-  2   !   (identifier)                      1           [Absent RecordSet(str) Node RecordSet(id)]
-  3   !   (string)                          1           [Absent RecordSet(id) Node RecordSet(str)]
-  4   !   switch
-            (identifier)                    2
-            (string)                        3
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

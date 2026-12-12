@@ -3,17 +3,6 @@ Q = (function_declaration
     (return_statement) @ret
   ) @body
 ) @fn
----------------------- NFA -----------------------
-[entrypoints]
-Q = 2
-
-[transitions]
-Q:
-  1       return
-  2   !   (function_declaration)            4           [Node RecordSet(fn)]
-  4  └‣─  body: (statement_block)           6           [Node RecordSet(body)]
-  5  ─‣┘² _                                 1
-  6  └‣─  (return_statement)                5           [Node RecordSet(ret)]
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

@@ -13,39 +13,6 @@ rules:
   file: {type: SYMBOL, name: id}
   id: {type: PATTERN, value: "[a-z]+"}
   comment: {type: PATTERN, value: "#[^\n]*"}
----------------------- NFA -----------------------
-[entrypoints]
-Direct    = 06
-Leaf      = 02
-Reference = 12
-Wildcard  = 17
-
-[transitions]
-Leaf:
-  01       return
-  02   !   (comment)                        03
-  03  └!┘  _                                01
-
-Direct:
-  05       return
-  06   !   (file)                           08
-  07  ─‣┘  _                                05
-  08  └‣─  (comment)                        09
-  09  └!┘  _                                07
-
-Reference:
-  11       return
-  12   !   (file)                           14
-  13  ─‣┘  _                                11
-  14  └‣─  (Leaf)                           02 : 13
-
-Wildcard:
-  16       return
-  17   !   (file)                           20
-  18  ─‣┘  _                                16
-  19  ─‣─  (id)                             18
-  20  └‣─  (_)                              21
-  21  └!┘  _                                19
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

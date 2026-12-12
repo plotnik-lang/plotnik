@@ -1,20 +1,5 @@
 Inner = (identifier) @name
 Q = (expression_statement (Inner))
----------------------- NFA -----------------------
-[entrypoints]
-Inner = 2
-Q     = 5
-
-[transitions]
-Inner:
-  1       return
-  2   !   (identifier)                      1           [Node RecordSet(name)]
-
-Q:
-  4       return
-  5   !   (expression_statement)            8           [SuppressBegin]
-  6  ─‣┘  _                                 4           [SuppressEnd]
-  8  └‣─  (Inner)                           2 : 6
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

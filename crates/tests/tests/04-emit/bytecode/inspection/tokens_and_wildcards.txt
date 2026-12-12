@@ -12,25 +12,6 @@ Q = (program
   )
 )
 ---------------- INPUT (index.ts) ----------------
----------------------- NFA -----------------------
-[entrypoints]
-Q = 02
-
-[transitions]
-Q:
-  01       return
-  02   !   (program)                        04
-  04  └‣─  (expression_statement)           16
-  05  ─‣┘² _                                01
-  06   !   (binary_expression)              10
-  07  ─‣┘  _                                05
-  08  ─‣─  (_)                              07
-  09  ─‣─  "+"                              08
-  10  └‣─  (identifier)                     09
-  11   !   (_)                              05
-  12   !   _                                05
-  15  ──!  _                                06, 11, 12, 15
-  16  └─!  _                                06, 11, 12, 15
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

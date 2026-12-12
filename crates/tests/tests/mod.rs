@@ -29,7 +29,8 @@
 //! | --------------------- | ------------------------------------------------------ |
 //! | `02-parser`           | AST, or CST with trivia under `trivia/`                 |
 //! | `03-analyze`          | DEFINITIONS, including partial definitions on errors    |
-//! | `04-emit/bytecode`    | NFA, BYTECODE                                          |
+//! | `04-emit/nfa`         | NFA                                                    |
+//! | `04-emit/bytecode`    | BYTECODE                                               |
 //! | `04-emit/types`       | RUST (serde impls under `serde/`)                      |
 //! | `04-emit/rust/module` | MATCHER                                                |
 //! | `06-vm`               | OUTPUT, optional INSPECTION, BYTECODE and trace        |
@@ -298,6 +299,12 @@ fn render_compiled(
     }
 
     match kind {
+        SnapshotKind::Nfa { .. } => {
+            let nfa = compiled
+                .dump_nfa(Colors::new(false))
+                .expect("valid query should lower to an NFA");
+            out.push(GeneratedSection::new(SectionKind::Nfa, nfa));
+        }
         SnapshotKind::Bytecode { inspection, .. } => {
             let emission = emit_bytecode(compiled, inspection);
             let module = emission
@@ -307,10 +314,6 @@ fn render_compiled(
                 emission.diagnostics(),
                 compiled.source_map(),
             ));
-            let nfa = compiled
-                .dump_nfa(Colors::new(false))
-                .expect("valid query should compile to a module");
-            out.push(GeneratedSection::new(SectionKind::Nfa, nfa));
             out.push(GeneratedSection::new(
                 SectionKind::Bytecode,
                 dump_bytecode(module, Colors::new(false)),

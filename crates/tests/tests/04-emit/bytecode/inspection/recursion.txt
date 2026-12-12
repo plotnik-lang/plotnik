@@ -7,44 +7,6 @@ Q = (program
   (expression_statement (Expr) @expr)
 )
 ---------------- INPUT (index.ts) ----------------
----------------------- NFA -----------------------
-[entrypoints]
-Q = 02
-
-[transitions]
-Q:
-  01       return
-  02   !   (program)                        04
-  03  ─‣┘  _                                01
-  04  └‣─  (expression_statement)           59, 20
-  05  ─‣┘  _                                03          [RecordSet(expr)]
-  09   !   (identifier)                     05          [VariantClose]
-  11  ──!  _                                09, 11
-  12   !   _                                09, 11      [VariantOpen(Empty)]
-  20  -ε-                                   03          [VariantOpen(Empty) VariantClose RecordSet(expr)]
-  21   !   (parenthesized_expression)       54          [VariantOpen(Wrap) SuppressBegin]
-  23  ─‣┘  _                                05          [SuppressEnd VariantClose]
-  25  -ε-                                   05          [SuppressEnd VariantClose]
-
-Expr (split, routed Down):
-  26  -ε-                                   52, 41
-  27       return
-  28       return p1
-  30   !   (identifier)                     27          [VariantClose]
-  32  ──!  _                                30, 32
-  33   !   _                                30, 32      [VariantOpen(Empty)]
-  41  -ε-                                   28          [VariantOpen(Empty) VariantClose]
-  42   !   (parenthesized_expression)       47          [VariantOpen(Wrap) SuppressBegin]
-  44  ─‣┘  _                                27          [SuppressEnd VariantClose]
-  46  -ε-                                   27          [SuppressEnd VariantClose]
-  47       (Expr (split, routed Down))      26 : 44 / 46
-  51  ──!  _                                33, 42, 51
-  52  └─!  _                                33, 42, 51
-
-Q:
-  54       (Expr (split, routed Down))      26 : 23 / 25
-  58  ──!  _                                12, 21, 58
-  59  └─!  _                                12, 21, 58
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

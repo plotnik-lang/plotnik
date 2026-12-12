@@ -17,17 +17,6 @@ rules:
       - {type: SYMBOL, name: num}
   id: {type: PATTERN, value: "[a-z]+"}
   num: {type: PATTERN, value: "[0-9]+"}
----------------------- NFA -----------------------
-[entrypoints]
-Q = 2
-
-[transitions]
-Q:
-  1       return
-  2   !   (call)                            5
-  3  ─‣┘  _                                 1
-  4  ─‣─  value: (num)                      3
-  5  └‣─  name: (id)                        4
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

@@ -5,20 +5,6 @@ Q = (program
     (debugger_statement) @b
   }
 )
----------------------- NFA -----------------------
-[entrypoints]
-Q = 02
-
-[transitions]
-Q:
-  01       return
-  02   !   (program)                        10, 04
-  03  ─‣┘  _                                01
-  04  └•─  (debugger_statement)             03          [Absent RecordSet(a) Node RecordSet(b)]
-  05  ─•─  (debugger_statement)             03          [Node RecordSet(b)]
-  07   !   (lexical_declaration)            05          [Node RecordSet(a)]
-  09  ──!  _                                07, 09
-  10  └─!  _                                07, 09
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

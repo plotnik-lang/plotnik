@@ -1,18 +1,5 @@
 Foo = (identifier) @id
 Bar = (string) @str
----------------------- NFA -----------------------
-[entrypoints]
-Bar = 5
-Foo = 2
-
-[transitions]
-Foo:
-  1       return
-  2   !   (identifier)                      1           [Node RecordSet(id)]
-
-Bar:
-  4       return
-  5   !   (string)                          4           [Node RecordSet(str)]
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

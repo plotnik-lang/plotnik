@@ -2,25 +2,6 @@ Unused = (comment)*
 Used = (comment)+
 Q = (program (Used))
 --------------------- INPUT ----------------------
----------------------- NFA -----------------------
-[entrypoints]
-Q = 02
-
-[transitions]
-Q:
-  01       return
-  02   !   (program)                        17          [SuppressBegin]
-  03  ─‣┘  _                                01          [SuppressEnd]
-
-Used:
-  05       return
-  06  -ε-                                   05          [ListClose]
-  08   !   (comment)                        10, 06      [Node ArrayPush]
-  10  ──!  _                                08, 10
-  11   !   _                                08, 10      [ListOpen]
-
-Q:
-  17  └‣─  (Used)                           11 : 03
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

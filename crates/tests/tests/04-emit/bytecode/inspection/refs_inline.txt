@@ -7,29 +7,6 @@ Q = (program
   }
 )
 ---------------- INPUT (index.ts) ----------------
----------------------- NFA -----------------------
-[entrypoints]
-Q = 02
-
-[transitions]
-Q:
-  01       return
-  02   !   (program)                        15
-  03  ─‣┘  _                                01
-  04  ─‣─  (expression_statement)           14
-  05  ─‣┘  _                                03          [RecordClose RecordSet(second)]
-  08  -ε-                                   03          [Absent RecordSet(name) RecordClose RecordSet(second)]
-  09   !   (identifier)                     05          [Node RecordSet(name)]
-  11  ──!  _                                09, 11
-  12  └─!  _                                09, 11
-  14  -ε-                                   12, 08      [RecordOpen]
-  15  └‣─  (expression_statement)           25
-  16  ─‣┘  _                                04          [RecordClose RecordSet(first)]
-  19  -ε-                                   04          [Absent RecordSet(name) RecordClose RecordSet(first)]
-  20   !   (identifier)                     16          [Node RecordSet(name)]
-  22  ──!  _                                20, 22
-  23  └─!  _                                20, 22
-  25  -ε-                                   23, 19      [RecordOpen]
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

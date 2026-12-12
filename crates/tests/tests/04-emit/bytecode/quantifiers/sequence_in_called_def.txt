@@ -5,25 +5,6 @@ Collect = {
 }* @items
 
 Q = (array (Collect))
----------------------- NFA -----------------------
-[entrypoints]
-Item = 02
-Q    = 05
-
-[transitions]
-Item:
-  01       return
-  02   !   (identifier)                     01          [Node RecordSet(name)]
-
-Q:
-  04       return
-  05   !   (array)                          13, 04
-  06  ─‣┘  _                                04
-  08  -ε-                                   12, 06      [SuppressEnd]
-  09   !   (Item)                           02 : 08
-  10  -ε-                                   09          [SuppressBegin]
-  12  ──!  _                                10, 12
-  13  └─!  _                                10, 12
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

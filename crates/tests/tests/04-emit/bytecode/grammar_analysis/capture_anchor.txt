@@ -16,35 +16,6 @@ rules:
       - {type: STRING, value: ","}
       - {type: SYMBOL, name: id}
   id: {type: PATTERN, value: "[a-z]+"}
----------------------- NFA -----------------------
-[entrypoints]
-Arg = 02
-Q   = 05
-
-[transitions]
-Arg:
-  01       return
-  02   !   (id)                             01          [Node RecordSet(name)]
-
-Q:
-  04       return
-  05   !   (args)                           19          [RecordOpen]
-  08  !─┘  _                                04          [RecordClose RecordSet(last)]
-
-Arg (consuming, routed Next):
-  11       return
-  12  ─•─  (id)                             11          [Node RecordSet(name)]
-
-Q:
-  13       (Arg (consuming, routed Next))   12 : 08
-  15  -ε-                                   13          [RecordClose RecordSet(first) RecordOpen]
-
-Arg (consuming, routed Down):
-  17       return
-  18  └─!  (id)                             17          [Node RecordSet(name)]
-
-Q:
-  19       (Arg (consuming, routed Down))   18 : 15
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

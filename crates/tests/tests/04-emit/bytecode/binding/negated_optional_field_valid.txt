@@ -12,14 +12,6 @@ rules:
             content: {type: SYMBOL, name: id}
           - {type: BLANK}
   id: {type: PATTERN, value: "[a-z]+"}
----------------------- NFA -----------------------
-[entrypoints]
-Q = 2
-
-[transitions]
-Q:
-  1       return
-  2   !   (break -label)                    1
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

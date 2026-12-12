@@ -5,18 +5,6 @@ Q = (array
     ) @c
   ) @b
 ) @a
----------------------- NFA -----------------------
-[entrypoints]
-Q = 2
-
-[transitions]
-Q:
-  1       return
-  2   !   (array)                           4           [Node RecordSet(a)]
-  4  └‣─  (array)                           6           [Node RecordSet(b)]
-  6  └‣─  (array)                           8           [Node RecordSet(c)]
-  7  ─‣┘³ _                                 1
-  8  └‣─  (identifier)                      7           [Node RecordSet(d)]
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

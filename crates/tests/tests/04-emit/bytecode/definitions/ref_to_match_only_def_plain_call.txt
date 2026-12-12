@@ -1,20 +1,5 @@
 Blank = (identifier)
 Q = (expression_statement (Blank))
----------------------- NFA -----------------------
-[entrypoints]
-Blank = 2
-Q     = 5
-
-[transitions]
-Blank:
-  1       return
-  2   !   (identifier)                      1
-
-Q:
-  4       return
-  5   !   (expression_statement)            7
-  6  ─‣┘  _                                 4
-  7  └‣─  (Blank)                           2 : 6
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"

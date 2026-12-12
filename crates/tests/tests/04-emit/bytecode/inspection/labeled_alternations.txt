@@ -4,20 +4,6 @@ Expr = [
   Str: (string)
 ]
 ---------------- INPUT (index.ts) ----------------
----------------------- NFA -----------------------
-[entrypoints]
-Expr = 5
-
-[transitions]
-Expr:
-  1       return
-  2   !   (identifier)                      1           [VariantOpen(Id) Node RecordSet(id) VariantClose]
-  3   !   (number)                          1           [VariantOpen(Num) Node RecordSet(num) VariantClose]
-  4   !   (string)                          1           [VariantOpen(Str) VariantClose]
-  5   !   switch
-            (identifier)                    2
-            (number)                        3
-            (string)                        4
 -------------------- BYTECODE --------------------
 [strings]
 S0 "Beauty will save the world"
