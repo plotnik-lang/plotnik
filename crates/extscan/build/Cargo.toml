@@ -6,7 +6,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
-cc = "=1.5.1"
+cc.workspace = true
 heck = "0.5"
 tree-sitter-generate = { version = "=0.27.2", default-features = false, features = ["load"] }
 

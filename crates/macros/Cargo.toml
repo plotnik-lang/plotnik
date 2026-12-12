@@ -23,4 +23,4 @@ crc32fast = "1.4"
 litrs = "1.0"
 plotnik-compiler = { path = "../compiler", default-features = false }
 plotnik-runtime = { path = "../runtime", default-features = false }
-serde_json = "1"
+serde_json.workspace = true

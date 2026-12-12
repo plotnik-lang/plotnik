@@ -18,8 +18,14 @@ license = "Apache-2.0"
 edition = "2024"
 
 [workspace.dependencies]
+cc = "1"
+indoc = "=2.0.8"
 plotnik-compiler = { path = "crates/compiler" }
 plotnik-runtime = { path = "crates/runtime" }
+proptest = "=1.12.0"
+serde_json = "1"
+similar = "=3.3.0"
+tree-sitter-language = "0.1.9"
 
 [workspace.lints.clippy]
 unwrap_used = "deny"

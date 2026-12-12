@@ -18,13 +18,13 @@ logos = "0.16.0"
 plotnik-runtime = { path = "../runtime", default-features = false }
 regex-automata = { version = "0.4", features = ["dfa-search"] }
 regex-syntax = "0.8"
-rowan = "0.16.1"
+rowan = "0.17.0"
 rustc-hash = "2"
 serde = { version = "1.0", features = ["derive"] }
-serde_json = "1"
+serde_json.workspace = true
 sha2 = "0.11.0"
 thiserror = "2.0.17"
-topological-sort = "0.2"
+topological-sort = "0.3"
 tree-sitter = { version = "0.27.2", optional = true }
 
 [features]
@@ -37,8 +37,7 @@ vm = ["dep:tree-sitter", "plotnik-runtime/execution"]
 wasm = ["vm", "tree-sitter/wasm"]
 
 [dev-dependencies]
-insta = { version = "=1.48.0", features = ["yaml"] }
-indoc = "=2.0.7"
-proptest = "=1.11.0"
-serde_json = "=1.0.151"
-similar = "=3.1.1"
+insta = { version = "=1.49.0", features = ["yaml"] }
+indoc.workspace = true
+proptest.workspace = true
+similar.workspace = true

@@ -801,20 +801,16 @@ fn sort_subtypes_topologically(
         }
     }
 
-    loop {
-        let mut next_kinds = top_sort.pop_all();
-        match (next_kinds.is_empty(), top_sort.is_empty()) {
-            (true, true) => break,
-            (true, false) => {
-                let mut cycle = top_sort.collect::<Vec<String>>();
-                cycle.sort();
-                return Err(SupertypeCycleError { cycle });
-            }
-            (false, _) => {
-                next_kinds.sort();
-                sorted_kinds.extend(next_kinds);
-            }
+    while !top_sort.is_empty() {
+        let mut next_kinds = top_sort.pop_batch::<Vec<_>>();
+        if next_kinds.is_empty() {
+            let mut cycle = top_sort.into_items().collect::<Vec<_>>();
+            cycle.sort();
+            return Err(SupertypeCycleError { cycle });
         }
+
+        next_kinds.sort();
+        sorted_kinds.extend(next_kinds);
     }
 
     subtype_map.sort_by(|a, b| {

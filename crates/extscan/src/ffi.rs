@@ -87,7 +87,7 @@ impl<const N: usize> Snapshot<N> {
         let Some(token) = scanner.scan(&mut input, valid) else {
             return false;
         };
-        self.bytes = postcard::to_vec(&scanner)
+        self.bytes = postcard::heapless_v0_9::to_vec(&scanner)
             .expect("scanner state must serialize within its declared postcard bound");
         unsafe { (*lexer).result_symbol = index(token) as u16 };
         true

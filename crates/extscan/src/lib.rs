@@ -5,9 +5,9 @@ mod cursor;
 pub mod ffi;
 
 pub use cursor::Cursor;
-pub use heapless::{String as BoundedString, Vec as BoundedVec};
 #[doc(hidden)]
 pub use postcard::experimental::max_size::MaxSize;
+pub use postcard::heapless_v0_9::heapless::{String as BoundedString, Vec as BoundedVec};
 #[doc(hidden)]
 pub use serde;
 #[doc(hidden)]
