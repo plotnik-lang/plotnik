@@ -29,6 +29,7 @@
 //! | --------------------- | ------------------------------------------------------ |
 //! | `02-parser`           | AST, or CST with trivia under `trivia/`                 |
 //! | `03-analyze`          | DEFINITIONS, including partial definitions on errors    |
+//! | `04-emit/binding`     | DIAGNOSTICS for grammar binding errors                 |
 //! | `04-emit/nfa`         | NFA                                                    |
 //! | `04-emit/bytecode`    | BYTECODE                                               |
 //! | `04-emit/types`       | RUST (serde impls under `serde/`)                      |
@@ -38,7 +39,8 @@
 //! Under `06-vm`, `inspection/`, `execution_trace/` and `trace/` each add the
 //! section of the same name. Inspection and execution traces require span metadata.
 //!
-//! Warnings add `DIAGNOSTICS` before the result.
+//! Warnings add `DIAGNOSTICS` before the result. Put errors at the first stage
+//! that reports them. Emission fixtures must emit and VM fixtures must run.
 //!
 //! Run:   `cargo test -p plotnik-tests --test snapshots`
 //! Accept: `SHOT=1 cargo test -p plotnik-tests --test snapshots` (also wired into `make shot`)
@@ -166,12 +168,14 @@ fn parse_snapshot(raw: &str, kind: SnapshotKind, name: &str) -> Result<Fixture, 
     if fixture.kind == Some(InputKind::Expression)
         && !matches!(
             kind,
-            SnapshotKind::Frontend(_) | SnapshotKind::Vm { .. } | SnapshotKind::Bytecode { .. }
+            SnapshotKind::Frontend(_)
+                | SnapshotKind::Binding { .. }
+                | SnapshotKind::Vm { .. }
+                | SnapshotKind::Bytecode { .. }
         )
     {
         return Err(
-            "expression fixtures require parsing, analysis, bytecode compilation or execution"
-                .into(),
+            "expression fixtures require parsing, analysis, binding, bytecode compilation or execution".into(),
         );
     }
     validate_generated_headers(kind, name, &fixture.generated)?;
@@ -296,12 +300,20 @@ fn render_compiled(
     input: Option<&Section>,
 ) -> Result<Vec<GeneratedSection>, String> {
     let diagnostics = compiled.diagnostics();
-    let mut out = render_diagnostics(diagnostics, compiled.source_map());
-    if diagnostics.has_errors() {
-        return Ok(out);
+    if diagnostics.has_errors() && !matches!(kind, SnapshotKind::Binding { .. }) {
+        return Err(format!(
+            "emission and VM snapshots must compile; move errors to parsing, analysis or binding:\n{}",
+            diagnostics.render(compiled.source_map())
+        ));
     }
+    let mut out = render_diagnostics(diagnostics, compiled.source_map());
 
     match kind {
+        SnapshotKind::Binding { .. } => {
+            if !diagnostics.has_errors() {
+                return Err("binding snapshots require a grammar binding error".into());
+            }
+        }
         SnapshotKind::Nfa { .. } => {
             let nfa = compiled
                 .dump_nfa(Colors::new(false))

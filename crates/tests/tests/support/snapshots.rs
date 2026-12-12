@@ -42,6 +42,9 @@ pub(crate) enum VmMode {
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum SnapshotKind {
     Frontend(FrontendMode),
+    Binding {
+        lints: LintPolicy,
+    },
     Nfa {
         lints: LintPolicy,
     },
@@ -73,6 +76,7 @@ impl SnapshotKind {
             ["02-parser", "trivia", ..] => Ok(Self::Frontend(FrontendMode::Trivia)),
             ["02-parser", ..] => Ok(Self::Frontend(FrontendMode::Ast)),
             ["03-analyze", ..] => Ok(Self::Frontend(FrontendMode::Definitions)),
+            ["04-emit", "binding", ..] => Ok(Self::Binding { lints }),
             ["04-emit", "nfa", ..] => Ok(Self::Nfa { lints }),
             ["04-emit", "bytecode", ..] => Ok(Self::Bytecode {
                 inspection: if dirs.contains(&"inspection") {
@@ -117,7 +121,8 @@ impl SnapshotKind {
     pub fn strict_lints(self) -> bool {
         match self {
             Self::Frontend(_) => false,
-            Self::Nfa { lints }
+            Self::Binding { lints }
+            | Self::Nfa { lints }
             | Self::Bytecode { lints, .. }
             | Self::Types { lints, .. }
             | Self::Matcher { lints }
@@ -132,6 +137,7 @@ impl SnapshotKind {
             Self::Frontend(FrontendMode::Ast) => &[Diagnostics, Ast],
             Self::Frontend(FrontendMode::Trivia) => &[Diagnostics, Cst],
             Self::Frontend(FrontendMode::Definitions) => &[Diagnostics, Definitions],
+            Self::Binding { .. } => &[Diagnostics],
             Self::Nfa { .. } => &[Diagnostics, Nfa],
             Self::Bytecode { .. } => &[Diagnostics, Bytecode],
             Self::Types { .. } => &[Diagnostics, Rust],

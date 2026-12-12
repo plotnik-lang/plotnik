@@ -31,7 +31,6 @@ pub(crate) struct Case {
 
 pub(crate) struct Corpus {
     pub(crate) selected: usize,
-    pub(crate) skipped: usize,
     pub(crate) inapplicable: usize,
     pub(crate) cases: Vec<Case>,
 }
@@ -43,7 +42,6 @@ pub(crate) fn discover(manifest_dir: &Path, filter: Option<&str>) -> Result<Corp
     paths.sort();
 
     let mut selected = 0;
-    let mut skipped = 0;
     let mut inapplicable = 0;
     let mut cases = Vec::new();
 
@@ -61,44 +59,28 @@ pub(crate) fn discover(manifest_dir: &Path, filter: Option<&str>) -> Result<Corp
             inapplicable += 1;
             continue;
         }
-        match case_from_fixture(&relative, fixture)? {
-            Some(case) => cases.push(case),
-            None => skipped += 1,
-        }
+        cases.push(case_from_fixture(&relative, fixture)?);
     }
 
     Ok(Corpus {
         selected,
-        skipped,
         inapplicable,
         cases,
     })
 }
 
-fn case_from_fixture(relative: &str, fixture: Fixture) -> Result<Option<Case>, String> {
+fn case_from_fixture(relative: &str, fixture: Fixture) -> Result<Case, String> {
     fixture.program().ok_or_else(|| {
         format!("snapshot `{relative}` has no `INPUT` section and cannot run natively")
     })?;
     let language = fixture.language();
-    let output = unique_section(&fixture.generated, "output", relative)?;
-    let diagnostics = unique_section(&fixture.generated, "diagnostics", relative)?;
-    let Some(output) = output else {
-        let Some(diagnostics) = diagnostics else {
-            return Err(format!(
-                "snapshot `{relative}` has neither `OUTPUT` nor `DIAGNOSTICS`"
-            ));
-        };
-        if diagnostics.body.trim().is_empty() {
-            return Err(format!(
-                "snapshot `{relative}` has no `OUTPUT` and empty `DIAGNOSTICS`"
-            ));
-        }
-        return Ok(None);
-    };
+    unique_section(&fixture.generated, "diagnostics", relative)?;
+    let output = unique_section(&fixture.generated, "output", relative)?
+        .ok_or_else(|| format!("snapshot `{relative}` has no `OUTPUT` section"))?;
     let expected = classify_expected(&output.body)
         .map_err(|error| format!("snapshot `{relative}` has invalid `OUTPUT`: {error}"))?;
 
-    Ok(Some(Case {
+    Ok(Case {
         relative: relative.to_string(),
         fixture,
         language,
@@ -109,7 +91,7 @@ fn case_from_fixture(relative: &str, fixture: Fixture) -> Result<Option<Case>, S
             SourceLanguage::Groups => env!("PLOTNIK_TEST_GRAMMAR_GROUPS"),
         }),
         expected,
-    }))
+    })
 }
 
 fn classify_expected(body: &str) -> Result<Expected, String> {
