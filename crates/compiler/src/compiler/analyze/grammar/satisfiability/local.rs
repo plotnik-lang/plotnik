@@ -167,11 +167,7 @@ impl<'q> LocalDiagnostics<'_, 'q> {
                     .expect("resolved node has a kind")
                     .text_range(),
             ),
-            ast::Pattern::AnonymousNodePattern(node) => origin.span_of(
-                node.value()
-                    .expect("resolved token has a value")
-                    .text_range(),
-            ),
+            ast::Pattern::AnonymousNodePattern(node) => origin.span_of(node.value().text_range()),
             _ => origin.span_of(origin.node().text_range()),
         };
         if let Some(field) = field {

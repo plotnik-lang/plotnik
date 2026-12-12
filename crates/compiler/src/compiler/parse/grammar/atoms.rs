@@ -4,7 +4,7 @@ use crate::compiler::diagnostics::report::DiagnosticKind;
 use crate::compiler::parse::Parser;
 use crate::compiler::parse::cst::SyntaxKind;
 
-impl Parser<'_, '_> {
+impl<'q> Parser<'q, '_> {
     pub(crate) fn parse_wildcard(&mut self) {
         self.start_node(SyntaxKind::Wildcard);
         self.expect(SyntaxKind::Underscore, "'_' wildcard");
@@ -12,55 +12,33 @@ impl Parser<'_, '_> {
     }
 
     pub(crate) fn parse_string_pattern(&mut self) {
-        let start = self.current_span().start();
         self.start_node(SyntaxKind::Str);
-
-        let open_quote = self.current();
-        self.bump();
-
-        let has_content = self.at(SyntaxKind::StringContent);
-        if has_content {
-            self.bump();
-        }
-
-        let closing = self.current();
-        assert_eq!(
-            closing, open_quote,
-            "parse_string_pattern: expected closing {:?} but found {:?} \
-             (lexer should only produce quote tokens from complete strings)",
-            open_quote, closing
-        );
-        let end = self.current_span().end();
-        self.bump();
-
+        self.parse_anonymous_kind();
         self.finish_node();
+    }
 
-        if !has_content
-            && let Some(report) = self.report_at(
-                DiagnosticKind::EmptyAnonymousNode,
-                TextRange::new(start, end),
-            )
+    pub(crate) fn parse_anonymous_kind(&mut self) {
+        let (span, content) = self.parse_quoted_string();
+        if content.is_empty()
+            && let Some(report) = self.report_at(DiagnosticKind::EmptyAnonymousNode, span)
         {
             report.emit();
         }
     }
 
-    pub(crate) fn skip_string_tokens(&mut self) {
+    pub(crate) fn parse_quoted_string(&mut self) -> (TextRange, &'q str) {
+        let start = self.current_span().start();
         let open_quote = self.current();
         self.bump();
 
-        if self.at(SyntaxKind::StringContent) {
-            self.bump();
-        }
-
-        let closing = self.current();
-        assert_eq!(
-            closing, open_quote,
-            "skip_string_tokens: expected closing {:?} but found {:?} \
-             (lexer should only produce quote tokens from complete strings)",
-            open_quote, closing
-        );
+        self.assert_current(SyntaxKind::StringContent);
+        let content = self.current_text();
         self.bump();
+
+        self.assert_current(open_quote);
+        let end = self.current_span().end();
+        self.bump();
+        (TextRange::new(start, end), content)
     }
 
     pub(crate) fn parse_anchor(&mut self) {

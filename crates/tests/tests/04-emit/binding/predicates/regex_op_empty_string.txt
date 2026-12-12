@@ -1,0 +1,11 @@
+Q = (identifier =~ "")
+------------------ DIAGNOSTICS -------------------
+error: predicate `identifier =~ ""` uses `=~`, which requires a regex value, but supplies a quoted string
+ --> query.ptk:1:17
+  |
+1 | Q = (identifier =~ "")
+  |      ---------- ^^^^^
+  |      |
+  |      predicate applies to `identifier`
+  |
+help: change the value in `=~ ""` to a regex value, or choose an operator that accepts a quoted string

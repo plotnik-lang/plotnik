@@ -6,7 +6,7 @@ use crate::compiler::analyze::visitor::{Visitor, walk_named_node_pattern};
 use crate::compiler::diagnostics::report::{DiagnosticKind, Diagnostics};
 use crate::compiler::diagnostics::source::SourceId;
 use crate::compiler::diagnostics::span::Span;
-use crate::compiler::parse::ast::{AnonymousNodePattern, NamedNodePattern};
+use crate::compiler::parse::ast::{AnonymousNodePattern, NamedNodePattern, PredicateValue};
 use crate::compiler::parse::cst::SyntaxToken;
 use crate::compiler::parse::strings::{EscapeIssueKind, unescape};
 
@@ -28,7 +28,7 @@ struct StringValidator<'d> {
 impl Visitor for StringValidator<'_> {
     fn visit_named_node_pattern(&mut self, node: &Located<NamedNodePattern>) {
         if let Some(pred) = node.node().predicate()
-            && let Some(value) = pred.string_value()
+            && let Some(PredicateValue::String(value)) = pred.value()
         {
             self.check_token(&value);
         }
@@ -36,9 +36,7 @@ impl Visitor for StringValidator<'_> {
     }
 
     fn visit_anonymous_node_pattern(&mut self, node: &Located<AnonymousNodePattern>) {
-        if let Some(value) = node.node().value() {
-            self.check_token(&value);
-        }
+        self.check_token(&node.node().value());
     }
 }
 

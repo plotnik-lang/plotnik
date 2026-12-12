@@ -82,6 +82,7 @@ pub struct QueryToken {
 pub fn tokenize(text: &str) -> Vec<QueryToken> {
     lex(text)
         .into_iter()
+        .filter(|token| !token.span.is_empty())
         .map(|token| {
             let range = std::ops::Range::<usize>::from(token.span);
             QueryToken {

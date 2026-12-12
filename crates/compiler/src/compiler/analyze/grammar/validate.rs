@@ -20,12 +20,9 @@ impl GrammarBinder<'_, '_> {
         let Some(predicate) = node.predicate() else {
             return;
         };
-        let operator = predicate
-            .operator()
-            .expect("validated predicate has an operator");
-        let mismatched = (operator.is_regex_op() && predicate.string_value().is_some())
-            || (!operator.is_regex_op() && predicate.regex().is_some());
-        if !mismatched {
+        let operator = predicate.operator();
+        let value = predicate.value().expect("validated predicate has a value");
+        if operator.is_regex_op() == matches!(value, ast::PredicateValue::Regex(_)) {
             return;
         }
 
@@ -33,9 +30,7 @@ impl GrammarBinder<'_, '_> {
             .kind_token()
             .expect("validated named-node pattern has a kind");
         let node_name = node_kind.text();
-        let operator_token = predicate
-            .operator_token()
-            .expect("resolved predicate operator has a token");
+        let operator_token = predicate.operator_token();
         let operator_text = operator_token.text();
         let predicate_text = predicate.syntax().text();
         let (required, supplied) = if operator.is_regex_op() {

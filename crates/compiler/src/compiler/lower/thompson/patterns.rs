@@ -8,7 +8,7 @@ use crate::compiler::lower::ir::{
     CallEntry, CalleeEntry, DefBodyMode, DefRoute, DefSpecialization, EffectArg, EffectIR,
     InstructionIR, Label, MatchIR, NodeKindConstraint, PredicateIR, ReturnAddr, SplitReturnAddrs,
 };
-use crate::compiler::parse::ast::{self, MissingArg, Pattern};
+use crate::compiler::parse::ast::{self, MissingArg, Pattern, PredicateValue};
 use crate::compiler::parse::cst::{SyntaxKind, SyntaxNode};
 use crate::compiler::parse::strings::unescape;
 use crate::core::{NodeFieldId, NodeKindId};
@@ -355,9 +355,7 @@ impl NfaBuilder<'_> {
         node: &ast::AnonymousNodePattern,
         ctx: PatternCtx,
     ) -> Label {
-        let value = node
-            .value()
-            .expect("validated anonymous-node pattern has string content");
+        let value = node.value();
         let node_kind = self.resolve_anonymous_node_kind(&unescape(value.text()).0);
         self.compile_leaf_pattern(node.syntax(), node_kind, ctx)
     }
@@ -1349,24 +1347,20 @@ impl NfaBuilder<'_> {
         node: &ast::NamedNodePattern,
     ) -> Option<PredicateIR> {
         let pred = node.predicate()?;
-        let op = lower_predicate_op(pred.operator()?);
+        let op = lower_predicate_op(pred.operator());
+        let value = pred.value().expect("validated predicate has a value");
 
-        if let Some(str_token) = pred.string_value() {
-            return Some(PredicateIR::string(op, unescape(str_token.text()).0));
-        }
-
-        if let Some(regex) = pred.regex() {
-            let text: String = regex.syntax().text().into();
-            let without_prefix = text
-                .strip_prefix('/')
-                .expect("regex token is '/'-delimited after parse");
-            let pattern = without_prefix
-                .strip_suffix('/')
-                .expect("regex token is '/'-delimited after parse");
-            return Some(PredicateIR::regex(op, pattern));
-        }
-
-        None
+        Some(match value {
+            PredicateValue::String(token) => PredicateIR::string(op, unescape(token.text()).0),
+            PredicateValue::Regex(regex) => {
+                let text = regex.syntax().text().to_string();
+                let pattern = text
+                    .strip_prefix('/')
+                    .and_then(|s| s.strip_suffix('/'))
+                    .expect("regex token is '/'-delimited after parse");
+                PredicateIR::regex(op, pattern)
+            }
+        })
     }
 }
 

@@ -129,14 +129,10 @@ fn split_string_literal(lexeme: Lexeme<'_>, tokens: &mut Vec<Token>) {
         quote_kind,
         range_to_text_range(start..start + 1),
     ));
-
-    if end - start > 2 {
-        tokens.push(Token::new(
-            SyntaxKind::StringContent,
-            range_to_text_range(start + 1..end - 1),
-        ));
-    }
-
+    tokens.push(Token::new(
+        SyntaxKind::StringContent,
+        range_to_text_range(start + 1..end - 1),
+    ));
     tokens.push(Token::new(quote_kind, range_to_text_range(end - 1..end)));
 }
 

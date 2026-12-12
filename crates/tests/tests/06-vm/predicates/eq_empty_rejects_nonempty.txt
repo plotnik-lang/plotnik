@@ -1,0 +1,9 @@
+Q = (program
+  (expression_statement
+    (identifier == "") @id
+  )
+)
+--------------------- INPUT ----------------------
+foo;
+--------------------- OUTPUT ---------------------
+<no match>

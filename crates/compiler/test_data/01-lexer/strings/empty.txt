@@ -1,6 +1,8 @@
 "" ''
 --------------------- TOKENS ---------------------
 DoubleQuote "\""
+StringContent ""
 DoubleQuote "\""
 SingleQuote "'"
+StringContent ""
 SingleQuote "'"

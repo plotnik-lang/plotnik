@@ -1,0 +1,9 @@
+Q = (MISSING "")
+------------------ DIAGNOSTICS -------------------
+error: empty string matches nothing
+ --> query.ptk:1:14
+  |
+1 | Q = (MISSING "")
+  |              ^^
+  |
+help: anonymous nodes match literal tokens, like `"+"` or `";"`

@@ -211,11 +211,12 @@ impl<W: Write> AstWriter<'_, W> {
                 writeln!(self.w, "{}Ref {}", prefix, name)?;
             }
             ast::Pattern::AnonymousNodePattern(node) => {
-                let value = node
-                    .value()
-                    .map(|token| token.text().to_string())
-                    .unwrap_or_default();
-                writeln!(self.w, "{}AnonymousNode \"{}\"", prefix, value)?;
+                writeln!(
+                    self.w,
+                    "{}AnonymousNode \"{}\"",
+                    prefix,
+                    node.value().text()
+                )?;
             }
             ast::Pattern::NodeWildcard(_) => {
                 writeln!(self.w, "{}NodeWildcard", prefix)?;

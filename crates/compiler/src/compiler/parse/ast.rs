@@ -185,8 +185,9 @@ impl SeqItem {
 ast_node!(AnonymousNodePattern, Str);
 
 impl AnonymousNodePattern {
-    pub fn value(&self) -> Option<SyntaxToken> {
+    pub fn value(&self) -> SyntaxToken {
         find_token(&self.0, |k| k == SyntaxKind::StringContent)
+            .expect("quoted tokens have string content, even when empty")
     }
 }
 
@@ -423,22 +424,30 @@ impl NamedNodePattern {
     }
 }
 
+pub enum PredicateValue {
+    String(SyntaxToken),
+    Regex(RegexLiteral),
+}
+
 impl NodePredicate {
-    pub fn operator_token(&self) -> Option<SyntaxToken> {
+    pub fn operator_token(&self) -> SyntaxToken {
         find_token(&self.0, |k| predicate_op_from_syntax_kind(k).is_some())
+            .expect("a predicate starts with an operator")
     }
 
-    pub fn operator(&self) -> Option<PredicateOperator> {
-        self.operator_token()
-            .and_then(|t| predicate_op_from_syntax_kind(t.kind()))
+    pub fn operator(&self) -> PredicateOperator {
+        predicate_op_from_syntax_kind(self.operator_token().kind())
+            .expect("operator token is a predicate operator")
     }
 
-    pub fn string_value(&self) -> Option<SyntaxToken> {
-        find_token(&self.0, |k| k == SyntaxKind::StringContent)
-    }
-
-    pub fn regex(&self) -> Option<RegexLiteral> {
-        self.0.children().find_map(RegexLiteral::cast)
+    pub fn value(&self) -> Option<PredicateValue> {
+        if let Some(content) = find_token(&self.0, |k| k == SyntaxKind::StringContent) {
+            return Some(PredicateValue::String(content));
+        }
+        self.0
+            .children()
+            .find_map(RegexLiteral::cast)
+            .map(PredicateValue::Regex)
     }
 }
 

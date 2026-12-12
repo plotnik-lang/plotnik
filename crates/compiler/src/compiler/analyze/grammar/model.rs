@@ -273,7 +273,7 @@ impl Builder<'_> {
                 }
             }
             ast::Pattern::AnonymousNodePattern(node) => {
-                let token = node.value().expect("validated anonymous node has a value");
+                let token = node.value();
                 PatternKind::Leaf(self.kind(NodeKind::Anonymous(token.text())))
             }
             ast::Pattern::NodeWildcard(_) => PatternKind::Leaf(KindConstraint::AnyNode),

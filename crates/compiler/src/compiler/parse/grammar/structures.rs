@@ -126,7 +126,7 @@ impl<'q> Parser<'q, '_> {
 
         match self.current() {
             SyntaxKind::SingleQuote | SyntaxKind::DoubleQuote => {
-                self.skip_string_tokens();
+                self.parse_quoted_string();
             }
             SyntaxKind::UnterminatedString => {
                 if let Some(report) = self.report_current(DiagnosticKind::UnclosedString) {
@@ -253,7 +253,7 @@ impl<'q> Parser<'q, '_> {
                 self.bump();
             }
             SyntaxKind::SingleQuote | SyntaxKind::DoubleQuote => {
-                self.skip_string_tokens();
+                self.parse_anonymous_kind();
             }
             _ => {}
         }

@@ -8,7 +8,7 @@ use crate::compiler::analyze::visitor::{Visitor, walk_named_node_pattern};
 use crate::compiler::diagnostics::report::{DiagnosticKind, Diagnostics};
 use crate::compiler::diagnostics::source::SourceId;
 use crate::compiler::diagnostics::span::Span;
-use crate::compiler::parse::ast::NamedNodePattern;
+use crate::compiler::parse::ast::{NamedNodePattern, PredicateValue};
 
 pub fn validate_predicates(input: PredicateInput) {
     let PredicateInput {
@@ -48,16 +48,9 @@ impl RegexLiteral<'_> {
 
 impl Visitor for PredicateValidator<'_, '_> {
     fn visit_named_node_pattern(&mut self, node: &Located<NamedNodePattern>) {
-        let Some(predicate) = node.node().predicate() else {
-            walk_named_node_pattern(self, node);
-            return;
-        };
-        let Some(operator) = predicate.operator() else {
-            walk_named_node_pattern(self, node);
-            return;
-        };
-        if operator.is_regex_op()
-            && let Some(regex) = predicate.regex()
+        if let Some(predicate) = node.node().predicate()
+            && predicate.operator().is_regex_op()
+            && let Some(PredicateValue::Regex(regex)) = predicate.value()
         {
             self.validate_regex(RegexLiteral {
                 pattern: regex.pattern(self.source),

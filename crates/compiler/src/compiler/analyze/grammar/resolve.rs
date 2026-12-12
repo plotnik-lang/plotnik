@@ -260,11 +260,8 @@ impl Visitor for GrammarSymbolResolver<'_, '_, '_> {
     }
 
     fn visit_anonymous_node_pattern(&mut self, node: &Located<ast::AnonymousNodePattern>) {
-        let value_token = node
-            .node()
-            .value()
-            .expect("validated anonymous node has a value");
-        self.binder.bind_anonymous_kind(node.source(), &value_token);
+        self.binder
+            .bind_anonymous_kind(node.source(), &node.node().value());
     }
 
     fn visit_field_pattern(&mut self, field: &Located<ast::FieldPattern>) {
