@@ -742,13 +742,15 @@ impl<'a> Generator<'a> {
         let text = "rt::node_text(source, &node)";
         match &predicate.value {
             PredicateValuePlan::String(value) => {
-                let value = rust_string(value);
+                let literal = rust_string(value);
                 match predicate.op {
-                    PredicateOp::Eq => format!("{text} != {value}"),
-                    PredicateOp::Ne => format!("{text} == {value}"),
-                    PredicateOp::StartsWith => format!("!{text}.starts_with({value})"),
-                    PredicateOp::EndsWith => format!("!{text}.ends_with({value})"),
-                    PredicateOp::Contains => format!("!{text}.contains({value})"),
+                    PredicateOp::Eq if value.is_empty() => format!("!{text}.is_empty()"),
+                    PredicateOp::Ne if value.is_empty() => format!("{text}.is_empty()"),
+                    PredicateOp::Eq => format!("{text} != {literal}"),
+                    PredicateOp::Ne => format!("{text} == {literal}"),
+                    PredicateOp::StartsWith => format!("!{text}.starts_with({literal})"),
+                    PredicateOp::EndsWith => format!("!{text}.ends_with({literal})"),
+                    PredicateOp::Contains => format!("!{text}.contains({literal})"),
                     _ => unreachable!("string predicate has a string operator"),
                 }
             }

@@ -1,0 +1,18 @@
+Q = (program
+  (expression_statement
+    (ternary_expression
+      condition: (identifier)
+      (identifier != "") @id
+    )
+  )
+)
+--------------------- INPUT ----------------------
+x ? : y;
+--------------------- OUTPUT ---------------------
+{
+  "id": {
+    "kind": "identifier",
+    "span": [6, 7],
+    "text": "y"
+  }
+}
