@@ -60,14 +60,6 @@ pub trait EmitTarget: private::Sealed {
     fn emit(self, query: &CompiledQuery) -> QueryResult<Emission<Self::Output>>;
 }
 
-/// A source-target configuration capable of emitting result types.
-pub trait CodegenTarget: private::Sealed {
-    type TypesOutput;
-
-    #[doc(hidden)]
-    fn emit_types(self, query: &CompiledQuery) -> QueryResult<Emission<Self::TypesOutput>>;
-}
-
 /// Invalid target configuration. It deliberately carries no query span.
 #[derive(Clone, Debug, thiserror::Error)]
 #[error("{message}")]
@@ -129,16 +121,16 @@ pub enum CodegenProvenance {
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct RustCodegenConfig {
-    runtime_crate: Cow<'static, str>,
-    serde: bool,
-    decode_depth: Limit,
-    provenance: CodegenProvenance,
+    pub(crate) rt_crate: Cow<'static, str>,
+    pub(crate) serde: bool,
+    pub(crate) decode_depth: Limit,
+    pub(crate) provenance: CodegenProvenance,
 }
 
 impl Default for RustCodegenConfig {
     fn default() -> Self {
         Self {
-            runtime_crate: Cow::Borrowed("::plotnik_runtime"),
+            rt_crate: Cow::Borrowed("::plotnik_runtime"),
             serde: false,
             decode_depth: Limit::Auto,
             provenance: CodegenProvenance::Omit,
@@ -152,7 +144,7 @@ impl RustCodegenConfig {
     }
 
     pub fn runtime_crate(mut self, path: impl Into<Cow<'static, str>>) -> Self {
-        self.runtime_crate = path.into();
+        self.rt_crate = path.into();
         self
     }
 
@@ -172,7 +164,7 @@ impl RustCodegenConfig {
     }
 
     pub(crate) fn validate(&self) -> Result<(), EmitConfigError> {
-        let path = self.runtime_crate.as_ref();
+        let path = self.rt_crate.as_ref();
         let relative = path.strip_prefix("::").unwrap_or(path);
         if relative.is_empty() || relative.split("::").any(|part| !valid_ident(part)) {
             return Err(EmitConfigError::new(format!(
@@ -180,23 +172,6 @@ impl RustCodegenConfig {
             )));
         }
         Ok(())
-    }
-
-    pub(crate) fn rust_types_config(&self) -> crate::compiler::emit::targets::rust::TypesConfig {
-        crate::compiler::emit::targets::rust::TypesConfig::new()
-            .rt_crate(self.runtime_crate.clone())
-            .serde(self.serde)
-    }
-
-    pub(crate) fn matcher_config(&self) -> crate::compiler::emit::targets::rust::Config {
-        crate::compiler::emit::targets::rust::Config::new()
-            .rt_crate(self.runtime_crate.clone())
-            .serde(self.serde)
-            .decode_depth(self.decode_depth)
-    }
-
-    pub(crate) fn provenance_mode(&self) -> CodegenProvenance {
-        self.provenance
     }
 }
 
@@ -217,15 +192,6 @@ impl EmitTarget for RustCodegenConfig {
     fn emit(self, query: &CompiledQuery) -> QueryResult<Emission<Self::Output>> {
         self.validate()?;
         query.emit_rust_module(&self)
-    }
-}
-
-impl CodegenTarget for RustCodegenConfig {
-    type TypesOutput = RustTypesOutput;
-
-    fn emit_types(self, query: &CompiledQuery) -> QueryResult<Emission<Self::TypesOutput>> {
-        self.validate()?;
-        query.emit_rust_types(&self)
     }
 }
 

@@ -6,7 +6,7 @@ use crate::compiler::emit::targets::rust::ident::rust_scope_idents;
 use crate::compiler::ids::TypeDeclId;
 use crate::core::Symbol;
 
-use super::TypesConfig as Config;
+use super::Config;
 use super::type_model::{TypeContext, TypeModel};
 
 const DERIVES: &str = "#[derive(Debug, Clone, PartialEq, Eq, Hash)]";

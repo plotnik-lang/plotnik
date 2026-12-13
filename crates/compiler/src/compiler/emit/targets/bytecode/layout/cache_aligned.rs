@@ -9,7 +9,6 @@ use crate::compiler::lower::ir::{InstructionIR, Label};
 struct BlockArena {
     blocks: Vec<Block>,
     label_to_block: BTreeMap<Label, usize>,
-    label_to_offset: BTreeMap<Label, u8>,
 }
 
 struct Block {
@@ -45,15 +44,13 @@ impl Block {
         self.free() >= size
     }
 
-    fn place(&mut self, label: Label, size: u8) -> u8 {
-        let offset = self.used;
+    fn place(&mut self, label: Label, size: u8) {
         self.placements.push(Placement {
             label,
-            offset,
+            offset: self.used,
             size,
         });
         self.used += size;
-        offset
     }
 }
 
@@ -62,14 +59,12 @@ impl BlockArena {
         Self {
             blocks: Vec::new(),
             label_to_block: BTreeMap::new(),
-            label_to_offset: BTreeMap::new(),
         }
     }
 
     fn place(&mut self, label: Label, block_idx: usize, size: u8) {
-        let offset = self.blocks[block_idx].place(label, size);
+        self.blocks[block_idx].place(label, size);
         self.label_to_block.insert(label, block_idx);
-        self.label_to_offset.insert(label, offset);
     }
 
     fn move_to(&mut self, label: Label, new_block_idx: usize, size: u8) {
@@ -99,9 +94,7 @@ impl BlockArena {
             offset += p.size;
         }
 
-        let offset = self.blocks[new_block_idx].place(label, size);
-        self.label_to_block.insert(label, new_block_idx);
-        self.label_to_offset.insert(label, offset);
+        self.place(label, new_block_idx, size);
     }
 
     fn finalize(self) -> Result<LayoutMap, EmitError> {

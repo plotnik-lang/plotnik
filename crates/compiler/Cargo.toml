@@ -10,7 +10,6 @@ workspace = true
 
 [dependencies]
 annotate-snippets = "0.12.9"
-bitflags = "2"
 crc32fast = "1.4"
 indexmap = { version = "2", features = ["serde"] }
 log = "0.4"

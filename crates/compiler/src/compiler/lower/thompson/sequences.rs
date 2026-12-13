@@ -25,14 +25,6 @@ use super::capture::{CaptureEffects, PatternCtx, first_unmatched_close};
 use super::navigation::{is_down_nav, resumable_search_nav};
 use super::scope::{ScopeCloseEffects, SkipExit};
 
-fn trailing_anchor_follow_nav(items: &[SeqItem]) -> Option<Nav> {
-    match items.last()? {
-        SeqItem::Anchor(a) if a.is_exact() => Some(Nav::NextExact),
-        SeqItem::Anchor(_) => Some(Nav::NextSkip),
-        SeqItem::Pattern(_) => None,
-    }
-}
-
 struct SequencePostEffects {
     item_post: Vec<EffectIR>,
     exit_post: Vec<EffectIR>,
@@ -55,7 +47,6 @@ pub(super) struct SeqItemsCtx<'a> {
     pub(super) items: &'a [SeqItem],
     pub(super) exit: Label,
     pub(super) node_final_exit: Option<Label>,
-    pub(super) is_inside_node: bool,
     pub(super) first_nav: Option<Nav>,
     pub(super) capture: CaptureEffects,
     pub(super) skip_exit: Option<SkipExit>,
@@ -90,20 +81,11 @@ impl NfaBuilder<'_> {
             observe_value: _,
         } = ctx;
         let items: Vec<_> = seq.items().collect();
-        if items.is_empty() {
-            return exit;
-        }
-
-        let is_inside_node = matches!(
-            first_nav,
-            Some(Nav::Down | Nav::DownSkip | Nav::DownSkipExtras | Nav::DownExact)
-        );
 
         self.compile_seq_items(SeqItemsCtx {
             items: &items,
             exit,
             node_final_exit: None,
-            is_inside_node,
             first_nav,
             capture,
             skip_exit: None,
@@ -111,153 +93,70 @@ impl NfaBuilder<'_> {
     }
 
     pub(super) fn compile_seq_items(&mut self, ctx: SeqItemsCtx<'_>) -> Label {
+        if self.boundary_sensitive_items(ctx.items) {
+            assert!(
+                self.boundary_items_supported(ctx.items),
+                "an analyzed boundary-sensitive sequence must support multi-exit lowering"
+            );
+            return self.compile_boundary_items_root(ctx);
+        }
+
+        let Some((first, rest)) = ctx.items.split_first() else {
+            return ctx.exit;
+        };
+
+        let first_nav = ctx.first_nav;
+        let first = first.as_pattern().expect("anchors use boundary lowering");
+        let first_is_skippable = self.pattern_is_nullable(first);
+        let first_positions =
+            is_down_nav(first_nav) || matches!(first_nav, Some(Nav::Stay | Nav::StayExact));
+        if first_is_skippable && (ctx.skip_exit.is_some() || (first_positions && !rest.is_empty()))
+        {
+            return self
+                .compile_seq_items_with_skip_exit(first, SeqItemsCtx { items: rest, ..ctx });
+        }
+
+        let mut current_exit = ctx.exit;
+        let CaptureEffects { mut pre, mut post } = ctx.capture;
+        for (i, item) in ctx.items.iter().enumerate().rev() {
+            let pattern = item.as_pattern().expect("anchors use boundary lowering");
+            let mut capture = CaptureEffects::default();
+            if i == 0 && !first_is_skippable {
+                capture.pre = std::mem::take(&mut pre);
+            }
+            if i == ctx.items.len() - 1 {
+                capture.post = std::mem::take(&mut post);
+                if self.pattern_is_nullable(pattern) {
+                    let tail = split_sequence_tail_effects(capture.post);
+                    current_exit = self.emit_effects_if_nonempty(current_exit, tail.exit_post);
+                    capture.post = tail.item_post;
+                }
+            }
+
+            current_exit = self.dispatch_pattern(
+                pattern,
+                PatternCtx {
+                    exit: current_exit,
+                    nav: if i == 0 { first_nav } else { Some(Nav::Next) },
+                    capture,
+                    observe_value: false,
+                },
+            );
+        }
+        self.wrap_entry_pre(current_exit, pre)
+    }
+
+    fn compile_boundary_items_root(&mut self, ctx: SeqItemsCtx<'_>) -> Label {
         let SeqItemsCtx {
             items,
             exit,
             node_final_exit,
-            is_inside_node,
             first_nav,
             capture,
             skip_exit,
         } = ctx;
-
-        if self.boundary_sensitive_items(items) {
-            assert!(
-                self.boundary_items_supported(items),
-                "an analyzed boundary-sensitive sequence must support multi-exit lowering"
-            );
-            return self.compile_boundary_items_root(
-                items,
-                exit,
-                node_final_exit,
-                EntryObligation::new(NavigationContract::from_nav(first_nav.unwrap_or(Nav::Down))),
-                capture,
-                skip_exit,
-            );
-        }
-
-        let mut nav_modes = self
-            .anchor_semantics
-            .compute_nav_modes(items, is_inside_node);
-
-        if nav_modes.is_empty() {
-            return exit;
-        }
-
-        let first_pattern_nav = if let Some((_, first_mode)) = nav_modes.first_mut()
-            && first_mode.is_none()
-        {
-            let nav = first_nav.or_else(|| is_inside_node.then_some(Nav::Down));
-            *first_mode = nav;
-            nav
-        } else {
-            nav_modes.first().and_then(|(_, n)| *n)
-        };
-
-        let first_is_skippable = nav_modes
-            .first()
-            .and_then(|(idx, _)| items[*idx].as_pattern())
-            .is_some_and(|p| self.pattern_is_nullable(p));
-        let first_positions = is_down_nav(first_pattern_nav)
-            || matches!(first_pattern_nav, Some(Nav::Stay | Nav::StayExact));
-        let needs_skip_exit =
-            first_is_skippable && (skip_exit.is_some() || (first_positions && nav_modes.len() > 1));
-
-        if needs_skip_exit {
-            return self.compile_seq_items_with_skip_exit(
-                &nav_modes,
-                SeqItemsCtx {
-                    items,
-                    exit,
-                    node_final_exit: None,
-                    is_inside_node,
-                    first_nav: first_pattern_nav,
-                    capture,
-                    skip_exit,
-                },
-            );
-        }
-
-        let last_is_skippable = nav_modes
-            .last()
-            .and_then(|(idx, _)| items[*idx].as_pattern())
-            .is_some_and(|p| self.pattern_is_nullable(p));
-
-        let mut current_exit = exit;
-        let last_post = if last_is_skippable {
-            let tail_effects = split_sequence_tail_effects(capture.post);
-            if !tail_effects.exit_post.is_empty() {
-                current_exit = self.emit_effects_epsilon(current_exit, tail_effects.exit_post);
-            }
-            tail_effects.item_post
-        } else {
-            capture.post
-        };
-        let count = nav_modes.len();
-        let mut following_nav: Option<Nav> = trailing_anchor_follow_nav(items);
-        for (i, (pattern_idx, nav_override)) in nav_modes.into_iter().rev().enumerate() {
-            let pattern = items[pattern_idx]
-                .as_pattern()
-                .expect("nav_modes only contains pattern indices");
-
-            let is_last_pattern = i == 0;
-            let is_first_pattern = i == count - 1;
-
-            let item_capture = CaptureEffects {
-                pre: if is_first_pattern && !first_is_skippable {
-                    capture.pre.clone()
-                } else {
-                    vec![]
-                },
-                post: if is_last_pattern {
-                    last_post.clone()
-                } else {
-                    vec![]
-                },
-            };
-
-            let followed_by_anchor = matches!(
-                following_nav,
-                Some(Nav::NextSkip | Nav::NextSkipExtras | Nav::NextExact)
-            );
-            let search_nav = resumable_search_nav(nav_override)
-                .filter(|_| followed_by_anchor && !self.item_owns_iteration(pattern));
-
-            current_exit = if let Some(nav) = search_nav {
-                let pattern_ctx = PatternCtx {
-                    exit: current_exit,
-                    nav: Some(Nav::StayExact),
-                    capture: item_capture,
-                    observe_value: false,
-                };
-                let body = self.dispatch_pattern(pattern, pattern_ctx);
-                self.emit_position_search(nav, body)
-            } else {
-                let pattern_ctx = PatternCtx {
-                    exit: current_exit,
-                    nav: nav_override,
-                    capture: item_capture,
-                    observe_value: false,
-                };
-                self.dispatch_pattern(pattern, pattern_ctx)
-            };
-            following_nav = nav_override;
-        }
-        if first_is_skippable {
-            current_exit = self.wrap_entry_pre(current_exit, capture.pre);
-        }
-        current_exit
-    }
-
-    fn compile_boundary_items_root(
-        &mut self,
-        items: &[SeqItem],
-        exit: Label,
-        node_final_exit: Option<Label>,
-        entry: EntryObligation,
-        capture: CaptureEffects,
-        skip_exit: Option<SkipExit>,
-    ) -> Label {
+        let entry =
+            EntryObligation::new(NavigationContract::from_nav(first_nav.unwrap_or(Nav::Down)));
         let relation = self.items_boundary_relation(items);
         let tail_effects = split_sequence_tail_effects(capture.post);
         let mut targets = ExitMap::new();
@@ -1227,22 +1126,17 @@ impl NfaBuilder<'_> {
 
     fn compile_seq_items_with_skip_exit(
         &mut self,
-        nav_modes: &[(usize, Option<Nav>)],
+        first_pattern: &Pattern,
         ctx: SeqItemsCtx<'_>,
     ) -> Label {
         let SeqItemsCtx {
             items,
             exit,
             node_final_exit: _,
-            is_inside_node,
             first_nav,
             capture,
             skip_exit: caller_skip_exit,
         } = ctx;
-        let first_pattern_idx = nav_modes[0].0;
-        let first_pattern = items[first_pattern_idx]
-            .as_pattern()
-            .expect("first item must be pattern");
 
         let tail_effects = split_sequence_tail_effects(capture.post);
         let exit_post = tail_effects.exit_post;
@@ -1254,7 +1148,7 @@ impl NfaBuilder<'_> {
             other => other,
         };
 
-        let (skip_exit, match_exit, first_post) = if nav_modes.len() < 2 {
+        let (skip_exit, match_exit, first_post) = if items.is_empty() {
             (
                 caller_skip_exit.unwrap_or(SkipExit::To(exit)),
                 exit,
@@ -1262,27 +1156,20 @@ impl NfaBuilder<'_> {
             )
         } else {
             let cont = CaptureEffects::new_post(tail_effects.item_post);
-            let mut skip_rest = Vec::with_capacity(items.len() - 1);
-            skip_rest.extend_from_slice(&items[..first_pattern_idx]);
-            skip_rest.extend_from_slice(&items[first_pattern_idx + 1..]);
             let skip = self.compile_seq_items(SeqItemsCtx {
-                items: &skip_rest,
+                items,
                 exit,
                 node_final_exit: None,
-                is_inside_node,
                 first_nav,
                 capture: cont.clone(),
                 skip_exit: caller_skip_exit,
             });
 
-            let follower_idx = nav_modes[1].0;
-            let match_rest = &items[follower_idx..];
             let mtch = self.compile_seq_items(SeqItemsCtx {
-                items: match_rest,
+                items,
                 exit,
                 node_final_exit: None,
-                is_inside_node,
-                first_nav: nav_modes[1].1,
+                first_nav: Some(Nav::Next),
                 capture: cont,
                 skip_exit: None,
             });

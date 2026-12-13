@@ -1405,7 +1405,6 @@ name = "plotnik-compiler"
 version = "0.4.0"
 dependencies = [
  "annotate-snippets",
- "bitflags",
  "crc32fast",
  "indexmap",
  "indoc",

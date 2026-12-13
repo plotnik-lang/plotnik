@@ -15,18 +15,24 @@ use crate::compiler::emit::targets::rust::{Config, TypeModel};
 use crate::compiler::ids::DefId;
 use crate::compiler::regex::compile_native_dfa;
 use crate::core::NodeFieldId;
+use crate::core::grammar::GrammarIdentity;
 use plotnik_runtime::{Limit, Nav, SkipPolicy};
 
 use super::entry_names::apply_fn_name;
 
-pub(crate) fn generate(plan: &CodegenPlan<'_>, config: &Config) -> Result<String, String> {
+pub(crate) fn generate(
+    plan: &CodegenPlan<'_>,
+    config: &Config,
+    identity: Option<&GrammarIdentity>,
+) -> Result<String, String> {
     let rust = RustRepresentation::from_plan(plan.matcher())?;
-    Generator::new(plan, config, &rust).render(TypeModel::new(*plan.result()))
+    Generator::new(plan, config, identity, &rust).render(TypeModel::new(*plan.result()))
 }
 
 pub(crate) fn generate_sources(
     plan: &CodegenPlan<'_>,
     config: &Config,
+    identity: Option<&GrammarIdentity>,
     modules: &BTreeMap<SourceId, String>,
 ) -> Result<Vec<(SourceId, String)>, String> {
     let rust = RustRepresentation::from_plan(plan.matcher())?;
@@ -63,7 +69,7 @@ pub(crate) fn generate_sources(
     modules
         .keys()
         .map(|&source| {
-            let mut generator = Generator::new(plan, config, &rust);
+            let mut generator = Generator::new(plan, config, identity, &rust);
             generator.source = Some(source);
             generator.modules = Some(modules);
             Ok((
@@ -105,6 +111,7 @@ impl RustRepresentation {
 
 struct Generator<'a> {
     config: &'a Config,
+    identity: Option<&'a GrammarIdentity>,
     plan: &'a CodegenPlan<'a>,
     rust: &'a RustRepresentation,
     source: Option<SourceId>,
@@ -112,9 +119,15 @@ struct Generator<'a> {
 }
 
 impl<'a> Generator<'a> {
-    fn new(plan: &'a CodegenPlan<'a>, config: &'a Config, rust: &'a RustRepresentation) -> Self {
+    fn new(
+        plan: &'a CodegenPlan<'a>,
+        config: &'a Config,
+        identity: Option<&'a GrammarIdentity>,
+        rust: &'a RustRepresentation,
+    ) -> Self {
         Self {
             config,
+            identity,
             plan,
             rust,
             source: None,
@@ -186,7 +199,7 @@ impl<'a> Generator<'a> {
         let decoders = DecoderGen::new(self.plan.result(), &types, self.plan.decode());
         let mut out = String::new();
         self.header(&mut out);
-        out.push_str(&super::emit_model(&types, &self.config.rust_types));
+        out.push_str(&super::emit_model(&types, self.config));
         out.push_str(
             &decoders.execution_api(
                 self.plan
@@ -210,7 +223,7 @@ impl<'a> Generator<'a> {
         }
 
         let mut machinery = String::new();
-        let _ = writeln!(machinery, "use {} as rt;", self.config.rt_crate_path());
+        let _ = writeln!(machinery, "use {} as rt;", self.config.rt_crate);
         machinery.push_str("use rt::Flow;\n");
         if self.has_entries() {
             self.grammar(&mut machinery);
@@ -246,12 +259,12 @@ impl<'a> Generator<'a> {
     }
 
     fn header(&self, out: &mut String) {
-        if let Some(identity) = &self.config.grammar_identity {
+        if let Some(identity) = self.identity {
             let _ = writeln!(out, "// Grammar: {:?}", identity.name);
             let _ = writeln!(out, "// SHA-256: {}", identity.sha256);
             let _ = writeln!(out, "// Source: {:?}", identity.source);
         }
-        let _ = writeln!(out, "use {} as rt;\n", self.config.rt_crate_path());
+        let _ = writeln!(out, "use {} as rt;\n", self.config.rt_crate);
         let _ = writeln!(
             out,
             "const _: () = assert!(rt::RUNTIME_ABI == {}, \"runtime interface mismatch\");\n",
@@ -277,7 +290,7 @@ impl<'a> Generator<'a> {
             let _ = writeln!(out, "        ({}, {}),", field.id, rust_string(&field.name));
         }
         out.push_str("    ],\n    identity: ");
-        if let Some(identity) = &self.config.grammar_identity {
+        if let Some(identity) = self.identity {
             let _ = writeln!(
                 out,
                 "Some(({}, {}, {})),",

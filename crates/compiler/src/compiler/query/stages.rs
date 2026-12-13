@@ -28,7 +28,7 @@ use crate::compiler::lower::ir::SemanticNfa;
 use crate::compiler::lower::spans::assign_spans;
 use crate::compiler::lower::{LowerInput, lower_semantic, pack_lowered};
 use crate::compiler::parse::{Parser, Root, SyntaxNode, lex, parse_lossless};
-use crate::core::grammar::Grammar;
+use crate::core::grammar::{Grammar, GrammarIdentity};
 use crate::core::{Colors, Interner};
 
 use crate::bytecode::Module;
@@ -502,13 +502,6 @@ impl CompiledQuery {
         target.emit(self)
     }
 
-    pub fn emit_types<T: crate::compiler::emit::CodegenTarget>(
-        &self,
-        target: T,
-    ) -> crate::compiler::QueryResult<Emission<T::TypesOutput>> {
-        target.emit_types(self)
-    }
-
     pub(crate) fn emit_bytecode(
         &self,
         config: &BytecodeConfig,
@@ -536,12 +529,23 @@ impl CompiledQuery {
         let input = LowerInput {
             analysis: bound.analysis_input(),
             result: self.result_model(),
-            inspection: config.inspection_enabled(),
         };
         let mut diagnostics = Diagnostics::new();
-        self.bound
-            .report_inspection_span_degradation_for(&input, &mut diagnostics);
-        let semantic = lower_semantic(&input);
+        let spans = assign_spans(&input);
+        if let Some((source, range)) = spans.first_dropped {
+            diagnostics
+                .report(
+                    DiagnosticKind::InspectionSpansDegraded,
+                    Span::new(source, range),
+                )
+                .detail(format!(
+                    "inspection spans degraded: dropped {} detail",
+                    dropped_tier_names(&spans.dropped_tiers)
+                ))
+                .emit();
+        }
+
+        let semantic = lower_semantic(&input, Some(spans.table));
         let lowered = pack_lowered(semantic, &input);
         let bytes = match crate::compiler::emit::targets::bytecode::emit(
             bound.analysis_input(),
@@ -560,17 +564,17 @@ impl CompiledQuery {
         Ok(Emission::success(module, diagnostics))
     }
 
-    pub(crate) fn emit_rust_types(
+    pub fn emit_types(
         &self,
-        config: &RustCodegenConfig,
+        config: RustCodegenConfig,
     ) -> crate::compiler::QueryResult<Emission<RustTypesOutput>> {
+        config.validate()?;
         if !self.is_valid() {
             return Ok(Emission::invalid_query());
         }
         self.require_static_module()?;
         let schema = self.result_schema();
-        let source =
-            crate::compiler::emit::targets::rust::emit_types(schema, &config.rust_types_config());
+        let source = crate::compiler::emit::targets::rust::emit_types(schema, &config);
         Ok(Emission::success(
             RustTypesOutput::new(source),
             Diagnostics::new(),
@@ -581,8 +585,9 @@ impl CompiledQuery {
         &self,
         config: &RustCodegenConfig,
     ) -> crate::compiler::QueryResult<Emission<RustModuleOutput>> {
-        self.emit_rust(config, |plan, matcher| {
-            crate::compiler::emit::targets::rust::generate(plan, matcher).map(RustModuleOutput::new)
+        self.emit_rust(config, |plan, identity| {
+            crate::compiler::emit::targets::rust::generate(plan, config, identity)
+                .map(RustModuleOutput::new)
         })
     }
 
@@ -592,7 +597,7 @@ impl CompiledQuery {
         config: RustCodegenConfig,
     ) -> crate::compiler::QueryResult<Emission<Vec<RustSourceOutput>>> {
         config.validate()?;
-        self.emit_rust(&config, |plan, matcher| {
+        self.emit_rust(&config, |plan, identity| {
             let bound = self.bound.bound().expect("valid query is bound");
             let mut modules = BTreeMap::new();
             let mut names = BTreeSet::new();
@@ -615,8 +620,9 @@ impl CompiledQuery {
                 modules.insert(source, name);
             }
 
-            let sources =
-                crate::compiler::emit::targets::rust::generate_sources(plan, matcher, &modules)?;
+            let sources = crate::compiler::emit::targets::rust::generate_sources(
+                plan, &config, identity, &modules,
+            )?;
             Ok(sources
                 .into_iter()
                 .map(|(source_id, source)| RustSourceOutput {
@@ -633,7 +639,7 @@ impl CompiledQuery {
         config: &RustCodegenConfig,
         render: impl FnOnce(
             &crate::compiler::emit::CodegenPlan<'_>,
-            &crate::compiler::emit::targets::rust::Config,
+            Option<&GrammarIdentity>,
         ) -> Result<T, String>,
     ) -> crate::compiler::QueryResult<Emission<T>> {
         if !self.is_valid() {
@@ -645,37 +651,32 @@ impl CompiledQuery {
             .bound()
             .expect("valid compiled query is grammar-bound");
         let schema = self.result_schema();
-        let mut matcher = config.matcher_config();
-        if config.provenance_mode() == CodegenProvenance::Full {
-            let identity = bound.grammar().identity().cloned().ok_or_else(|| {
+        let identity = if config.provenance == CodegenProvenance::Full {
+            Some(bound.grammar().identity().ok_or_else(|| {
                 crate::compiler::emit::EmitConfigError::new(
                     "full provenance requested, but the bound grammar has no artifact identity",
                 )
-            })?;
-            matcher = matcher.grammar_identity(identity);
-        }
-        let plan = match bound.codegen_plan(
-            self.semantic_nfa
-                .as_ref()
-                .expect("valid query retains semantic NFA"),
+            })?)
+        } else {
+            None
+        };
+        let semantic = self
+            .semantic_nfa
+            .as_ref()
+            .expect("valid query retains semantic NFA");
+        let plan = crate::compiler::emit::CodegenPlan::build(
+            semantic.raw(),
+            bound.analysis_input(),
             schema,
-        ) {
-            Ok(plan) => plan,
+        );
+        match plan.and_then(|plan| render(&plan, identity)) {
+            Ok(artifact) => Ok(Emission::success(artifact, Diagnostics::new())),
             Err(error) => {
                 let mut diagnostics = Diagnostics::new();
                 self.bound.report_target_error(&mut diagnostics, error);
-                return Ok(Emission::failure(diagnostics));
+                Ok(Emission::failure(diagnostics))
             }
-        };
-        let artifact = match render(&plan, &matcher) {
-            Ok(source) => source,
-            Err(error) => {
-                let mut diagnostics = Diagnostics::new();
-                self.bound.report_target_error(&mut diagnostics, error);
-                return Ok(Emission::failure(diagnostics));
-            }
-        };
-        Ok(Emission::success(artifact, Diagnostics::new()))
+        }
     }
 
     fn require_static_module(&self) -> crate::compiler::QueryResult<()> {
@@ -784,9 +785,8 @@ impl BindOutcome {
         let input = LowerInput {
             analysis: bound.analysis_input(),
             result: &result,
-            inspection: false,
         };
-        let lowered = pack_lowered(lower_semantic(&input), &input);
+        let lowered = pack_lowered(lower_semantic(&input, None), &input);
         let schema = result.schema(bound.analysis_input());
         crate::compiler::emit::targets::bytecode::emit(bound.analysis_input(), &schema, &lowered)
     }
@@ -821,9 +821,8 @@ impl BindOutcome {
         let input = LowerInput {
             analysis: bound.analysis_input(),
             result: &result,
-            inspection: false,
         };
-        let semantic_nfa = lower_semantic(&input);
+        let semantic_nfa = lower_semantic(&input, None);
         let lowered = pack_lowered(semantic_nfa.clone(), &input);
         let schema = result.schema(bound.analysis_input());
         let bytecode = match crate::compiler::emit::targets::bytecode::emit(
@@ -871,30 +870,6 @@ impl BindOutcome {
 
         let (&id, root) = parsed.ast_map.first()?;
         Some((id, root.syntax().text_range()))
-    }
-
-    fn report_inspection_span_degradation_for(
-        &self,
-        input: &LowerInput<'_>,
-        diagnostics: &mut Diagnostics,
-    ) {
-        let assignment = assign_spans(input);
-        if assignment.dropped_tiers.is_empty() {
-            return;
-        }
-        let (source, range) = assignment
-            .first_dropped
-            .expect("dropped span tier must have a first construct");
-        diagnostics
-            .report(
-                DiagnosticKind::InspectionSpansDegraded,
-                Span::new(source, range),
-            )
-            .detail(format!(
-                "inspection spans degraded: dropped {} detail",
-                dropped_tier_names(&assignment.dropped_tiers)
-            ))
-            .emit();
     }
 
     fn report_target_error(&self, diagnostics: &mut Diagnostics, error: impl std::fmt::Display) {
@@ -965,14 +940,6 @@ impl BoundQuery {
 
     pub(crate) fn grammar(&self) -> &GrammarBinding {
         &self.grammar
-    }
-
-    fn codegen_plan<'a>(
-        &'a self,
-        semantic: &SemanticNfa,
-        result: ResultSchema<'a>,
-    ) -> Result<crate::compiler::emit::CodegenPlan<'a>, String> {
-        crate::compiler::emit::CodegenPlan::build(semantic.raw(), self.analysis_input(), result)
     }
 
     fn analysis_input(&self) -> AnalysisArtifacts<'_> {

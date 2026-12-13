@@ -1377,6 +1377,9 @@ impl<'a, 'd> InferPass<'a, 'd> {
                 self.infer_and_register(def_id);
             }
             let deferred_errors = self.ctx.seal_scc();
+            if self.analysis.definitions.is_recursive(scc[0]) {
+                self.ctx.normalize_sealed_type_graph();
+            }
             for error in deferred_errors {
                 self.ctx.block_capture_producers(error.producers());
                 self.visit(error.fallback_span().source, |visitor| {

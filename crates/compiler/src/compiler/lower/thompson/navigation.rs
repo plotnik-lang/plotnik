@@ -1,8 +1,6 @@
 use crate::bytecode::Nav;
 use crate::compiler::parse::ast::Pattern;
 
-pub use crate::compiler::analyze::anchors::AnchorSemantics;
-
 pub fn pattern_owns_iteration(pattern: &Pattern) -> bool {
     quantifier_kind(pattern).is_some()
 }

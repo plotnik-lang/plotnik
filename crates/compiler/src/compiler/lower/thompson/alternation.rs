@@ -11,11 +11,8 @@ use crate::core::Symbol;
 
 use super::NfaBuilder;
 use super::capture::{CaptureEffects, PatternCtx};
-use super::navigation::{AnchorSemantics, pattern_owns_iteration, resumable_search_nav};
+use super::navigation::{pattern_owns_iteration, resumable_search_nav};
 use super::scope::SkipExit;
-
-#[derive(Clone, Copy)]
-struct AltSearchNav(Option<Nav>);
 
 struct AlternativeRouting {
     alternative_named: Vec<bool>,
@@ -31,46 +28,33 @@ impl AlternativeRouting {
     }
 }
 
-fn exact_nav_for_alternative(first_nav: Option<Nav>, search_nav: AltSearchNav) -> Option<Nav> {
-    if search_nav.0.is_some() {
-        return Some(Nav::StayExact);
-    }
-
-    let nav = match first_nav {
-        None => Nav::StayExact,
-        Some(
-            nav @ (Nav::DownSkip
-            | Nav::DownSkipExtras
-            | Nav::NextSkip
-            | Nav::NextSkipExtras
-            | Nav::UpSkipTrivia(_)
-            | Nav::UpSkipExtras(_)),
-        ) => nav,
-        Some(nav) => nav.to_exact(),
-    };
-    Some(nav)
-}
-
-fn nav_for_alternative(
-    first_nav: Option<Nav>,
-    search_nav: AltSearchNav,
-    body: &Pattern,
-    anchor_semantics: &AnchorSemantics<'_>,
-) -> Option<Nav> {
-    let nav = exact_nav_for_alternative(first_nav, search_nav)?;
-
-    if !anchor_semantics.pattern_may_match_anonymous_node(Some(body)) {
-        return Some(nav);
-    }
-
-    Some(match nav {
-        Nav::DownSkip => Nav::DownSkipExtras,
-        Nav::NextSkip => Nav::NextSkipExtras,
-        nav => nav,
-    })
-}
-
 impl NfaBuilder<'_> {
+    fn nav_for_alternative(&self, first_nav: Option<Nav>, body: &Pattern) -> Nav {
+        if resumable_search_nav(first_nav).is_some() {
+            return Nav::StayExact;
+        }
+
+        let facts = self.ctx.analysis.pattern_facts;
+        match first_nav {
+            None => Nav::StayExact,
+            Some(Nav::DownSkip) if facts.pattern_may_match_anonymous_node(body) => {
+                Nav::DownSkipExtras
+            }
+            Some(Nav::NextSkip) if facts.pattern_may_match_anonymous_node(body) => {
+                Nav::NextSkipExtras
+            }
+            Some(
+                nav @ (Nav::DownSkip
+                | Nav::DownSkipExtras
+                | Nav::NextSkip
+                | Nav::NextSkipExtras
+                | Nav::UpSkipTrivia(_)
+                | Nav::UpSkipExtras(_)),
+            ) => nav,
+            Some(nav) => nav.to_exact(),
+        }
+    }
+
     fn clone_named_follower_skip_entry(&mut self, exit: Label) -> Option<Label> {
         let mut chain: Vec<MatchIR> = Vec::new();
         let mut seen = HashSet::new();
@@ -117,18 +101,15 @@ impl NfaBuilder<'_> {
         alternatives: &[ast::Alternative],
         exit: Label,
     ) -> AlternativeRouting {
-        let alternative_named: Vec<bool> = {
-            let anchor_semantics = &self.anchor_semantics;
-            alternatives
-                .iter()
-                .map(|b| {
-                    b.body().is_some_and(|body| {
-                        !pattern_owns_iteration(&body)
-                            && !anchor_semantics.pattern_may_match_anonymous_node(Some(&body))
-                    })
+        let facts = self.ctx.analysis.pattern_facts;
+        let alternative_named: Vec<bool> = alternatives
+            .iter()
+            .map(|alternative| {
+                alternative.body().is_some_and(|body| {
+                    !pattern_owns_iteration(&body) && !facts.pattern_may_match_anonymous_node(&body)
                 })
-                .collect()
-        };
+            })
+            .collect();
 
         let named_exit = alternative_named
             .iter()
@@ -238,7 +219,6 @@ impl NfaBuilder<'_> {
         });
 
         let search_nav = resumable_search_nav(first_nav);
-        let alternative_search = AltSearchNav(search_nav);
         let alternative_routing = self.alternative_routing(alternatives, exit);
 
         let mut successors = Vec::new();
@@ -272,8 +252,7 @@ impl NfaBuilder<'_> {
                 vec![]
             };
 
-            let alternative_nav =
-                nav_for_alternative(first_nav, alternative_search, &body, &self.anchor_semantics);
+            let alternative_nav = Some(self.nav_for_alternative(first_nav, &body));
             let alternative_span = self.span_id(alternative.syntax(), SpanKind::Alternative);
             let alternative_nullable = self.pattern_is_nullable(&body);
             let alternative_entry = if alternative_nullable {
@@ -408,7 +387,6 @@ impl NfaBuilder<'_> {
             .expect("an analyzed labeled alternation must produce a variant type");
 
         let search_nav = resumable_search_nav(first_nav);
-        let alternative_search = AltSearchNav(search_nav);
         let alternative_routing = self.alternative_routing(&alternatives, exit);
 
         let mut successors = Vec::new();
@@ -420,8 +398,7 @@ impl NfaBuilder<'_> {
 
             let alternative_exit = alternative_routing.alternative_exit(alternative_idx, exit);
 
-            let alternative_nav =
-                nav_for_alternative(first_nav, alternative_search, &body, &self.anchor_semantics);
+            let alternative_nav = Some(self.nav_for_alternative(first_nav, &body));
 
             let label = alternative
                 .label()

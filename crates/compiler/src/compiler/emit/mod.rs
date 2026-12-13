@@ -6,9 +6,8 @@ mod target;
 pub(crate) mod targets;
 
 pub use target::{
-    BytecodeConfig, BytecodeInspection, CodegenProvenance, CodegenTarget, Emission,
-    EmitConfigError, EmitTarget, RustCodegenConfig, RustModuleOutput, RustSourceOutput,
-    RustTypesOutput,
+    BytecodeConfig, BytecodeInspection, CodegenProvenance, Emission, EmitConfigError, EmitTarget,
+    RustCodegenConfig, RustModuleOutput, RustSourceOutput, RustTypesOutput,
 };
 
 pub(crate) use plan::CodegenPlan;

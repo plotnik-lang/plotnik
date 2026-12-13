@@ -13,20 +13,18 @@ use crate::compiler::lower::ir::{
     DefBodyMode, DefOutputMode, DefSpecialization, EffectIR, EntrypointIR, InstructionIR, Label,
     LabelOrigin, NfaGraph, ReturnIR,
 };
-use crate::compiler::lower::spans::{SpanBindingIR, SpanId, SpanTable, assign_spans};
+use crate::compiler::lower::spans::{SpanBindingIR, SpanId, SpanTable};
 use crate::compiler::lower::verify::verify_fresh_build;
 use crate::compiler::parse::ast::{self, Pattern, SeqItem};
 use crate::compiler::parse::cst::SyntaxNode;
 
 use super::boundary::{EntryObligation, NavigationContract};
 use super::capture::{CaptureEffects, PatternCtx};
-use super::navigation::AnchorSemantics;
 use super::scope::{CaptureExits, RecordScope, SkipExit};
 use crate::compiler::analyze::types::type_check::definition_value_root;
 
 pub struct NfaBuilder<'a> {
     pub(super) ctx: &'a LowerInput<'a>,
-    pub(super) anchor_semantics: AnchorSemantics<'a>,
     pub(super) instructions: Vec<InstructionIR>,
     pub(crate) next_label_id: u32,
     current_origin: Option<LabelOrigin>,
@@ -42,10 +40,9 @@ pub struct NfaBuilder<'a> {
 }
 
 impl<'a> NfaBuilder<'a> {
-    pub(in crate::compiler::lower) fn new(ctx: &'a LowerInput<'a>) -> Self {
+    fn new(ctx: &'a LowerInput<'a>, spans: Option<SpanTable>) -> Self {
         Self {
             ctx,
-            anchor_semantics: AnchorSemantics::new(ctx.analysis.pattern_facts),
             instructions: Vec::new(),
             next_label_id: 0,
             current_origin: None,
@@ -57,7 +54,7 @@ impl<'a> NfaBuilder<'a> {
             suppress_depth: 0,
             source_mark_depth: 0,
             inline_stack: Vec::new(),
-            spans: None,
+            spans,
         }
     }
 
@@ -112,7 +109,7 @@ impl<'a> NfaBuilder<'a> {
     }
 
     pub(super) fn records_inspection(&self) -> bool {
-        self.ctx.inspection
+        self.spans.is_some()
     }
 
     pub(super) fn span_id(&self, node: &SyntaxNode, kind: SpanKind) -> Option<SpanId> {
@@ -141,9 +138,11 @@ impl<'a> NfaBuilder<'a> {
         EntrypointIR { target, boundary }
     }
 
-    pub(in crate::compiler::lower) fn build_ir(ctx: &'a LowerInput<'a>) -> NfaGraph {
-        let mut compiler = NfaBuilder::new(ctx);
-        compiler.spans = ctx.inspection.then(|| assign_spans(ctx).table);
+    pub(in crate::compiler::lower) fn build_ir(
+        ctx: &'a LowerInput<'a>,
+        spans: Option<SpanTable>,
+    ) -> NfaGraph {
+        let mut compiler = Self::new(ctx, spans);
 
         let mut entrypoints = IndexMap::new();
         for (def_id, output) in ctx.analysis.iter_entrypoint_outputs() {

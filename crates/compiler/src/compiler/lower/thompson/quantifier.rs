@@ -1058,15 +1058,10 @@ impl NfaBuilder<'_> {
 
         if let Pattern::SeqPattern(seq) = pattern {
             let items: Vec<_> = seq.items().collect();
-            let is_inside_node = matches!(
-                nav_override,
-                Some(Nav::Down | Nav::DownSkip | Nav::DownSkipExtras | Nav::DownExact)
-            );
             return self.compile_seq_items(SeqItemsCtx {
                 items: &items,
                 exit: match_exit,
                 node_final_exit: None,
-                is_inside_node,
                 first_nav: nav_override,
                 capture,
                 skip_exit: Some(skip_exit),

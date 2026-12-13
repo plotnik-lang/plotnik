@@ -19,9 +19,8 @@ pub use crate::compiler::diagnostics::{
     SourceKind, SourceMap, SourcePath, Span,
 };
 pub use emit::{
-    BytecodeConfig, BytecodeInspection, CodegenProvenance, CodegenTarget, Emission,
-    EmitConfigError, EmitTarget, RustCodegenConfig, RustModuleOutput, RustSourceOutput,
-    RustTypesOutput,
+    BytecodeConfig, BytecodeInspection, CodegenProvenance, Emission, EmitConfigError, EmitTarget,
+    RustCodegenConfig, RustModuleOutput, RustSourceOutput, RustTypesOutput,
 };
 pub use fmt::{FormatError, FormatResult, format_query};
 pub use parse::{InputKind, QueryToken, parse_input_kind, tokenize};

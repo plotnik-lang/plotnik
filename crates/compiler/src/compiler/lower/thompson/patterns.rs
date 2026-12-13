@@ -167,20 +167,6 @@ impl NfaBuilder<'_> {
             return self.emit_match(m);
         }
 
-        let (has_trailing_anchor, trailing_nav) =
-            self.anchor_semantics.check_trailing_anchor(&items);
-
-        let up_nav = if has_trailing_anchor {
-            trailing_nav.unwrap_or_else(|| {
-                panic!(
-                    "anchor lowering detected a trailing anchor without selecting its ascent \
-                     navigation"
-                )
-            })
-        } else {
-            Nav::Up(1)
-        };
-
         let mut post = capture.post;
         let scalar_close = take_scalar_close_prefix(&mut post, pattern_span);
         let mut entry_effects = Vec::new();
@@ -218,40 +204,20 @@ impl NfaBuilder<'_> {
 
         let final_exit = self.emit_trailing_effects_exit(exit, exit_effects);
 
-        let trailing_childless = has_trailing_anchor.then(|| childless_nav(up_nav));
-        let leading_childless = self
-            .anchor_semantics
-            .check_leading_anchor(&items)
-            .map(childless_nav);
-        let childless = match (trailing_childless, leading_childless) {
-            (Some(a), Some(b)) => Some(tightest_childless(a, b)),
-            (a, b) => a.or(b),
-        };
-        let skip_target = if let Some(nav) = childless {
-            let label = self.fresh_label();
-            self.instructions
-                .push(MatchIR::epsilon(label, final_exit).nav(nav).into());
-            label
-        } else {
-            final_exit
-        };
-        let items_entry = if items_have_patterns(&items) {
-            let up_label = self.fresh_label();
-            let entry = self.compile_seq_items(SeqItemsCtx {
-                items: &items,
-                exit: up_label,
-                node_final_exit: Some(final_exit),
-                is_inside_node: true,
-                first_nav: None,
-                capture: CaptureEffects::default(),
-                skip_exit: Some(SkipExit::To(skip_target)),
-            });
-            self.instructions
-                .push(MatchIR::epsilon(up_label, final_exit).nav(up_nav).into());
-            entry
-        } else {
-            skip_target
-        };
+        let up_label = self.fresh_label();
+        let items_entry = self.compile_seq_items(SeqItemsCtx {
+            items: &items,
+            exit: up_label,
+            node_final_exit: Some(final_exit),
+            first_nav: Some(Nav::Down),
+            capture: CaptureEffects::default(),
+            skip_exit: Some(SkipExit::To(final_exit)),
+        });
+        self.instructions.push(
+            MatchIR::epsilon(up_label, final_exit)
+                .nav(Nav::Up(1))
+                .into(),
+        );
 
         let after_node = if scalar_close.is_empty() {
             items_entry
@@ -282,38 +248,6 @@ impl NfaBuilder<'_> {
             self.emit_effects_epsilon(exit, post)
         }
     }
-}
-
-fn items_have_patterns(items: &[ast::SeqItem]) -> bool {
-    items.iter().any(|item| match item {
-        ast::SeqItem::Pattern(Pattern::SeqPattern(seq)) => {
-            let inner: Vec<_> = seq.items().collect();
-            items_have_patterns(&inner)
-        }
-        ast::SeqItem::Pattern(_) => true,
-        ast::SeqItem::Anchor(_) => false,
-    })
-}
-
-fn childless_nav(anchor_nav: Nav) -> Nav {
-    match anchor_nav {
-        Nav::UpSkipTrivia(_) | Nav::DownSkip => Nav::ChildlessSkipTrivia,
-        Nav::UpSkipExtras(_) | Nav::DownSkipExtras => Nav::ChildlessSkipExtras,
-        Nav::UpExact(_) | Nav::DownExact => Nav::ChildlessExact,
-        _ => {
-            unreachable!("an anchor always lowers to a constrained Up or Down, got {anchor_nav:?}")
-        }
-    }
-}
-
-fn tightest_childless(a: Nav, b: Nav) -> Nav {
-    let rank = |nav: Nav| match nav {
-        Nav::ChildlessExact => 0,
-        Nav::ChildlessSkipExtras => 1,
-        Nav::ChildlessSkipTrivia => 2,
-        _ => unreachable!("only childless navs are ranked, got {nav:?}"),
-    };
-    if rank(a) <= rank(b) { a } else { b }
 }
 
 fn take_scalar_close_prefix(

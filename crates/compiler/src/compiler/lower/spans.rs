@@ -136,11 +136,12 @@ pub(crate) fn assign_spans(input: &LowerInput<'_>) -> SpanAssignment {
         }
     }
 
-    let first_dropped = dropped_tiers.first().and_then(|first| {
-        candidates
+    let first_dropped = dropped_tiers.first().map(|first| {
+        let candidate = candidates
             .iter()
             .find(|candidate| tier(candidate.kind) == *first)
-            .map(|candidate| (candidate.source, candidate.range))
+            .expect("a dropped span tier must contain a candidate");
+        (candidate.source, candidate.range)
     });
 
     let mut table = SpanTable::default();

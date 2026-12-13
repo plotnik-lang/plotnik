@@ -908,9 +908,7 @@ impl TypeAnalysisBuilder {
             "every definition output in an SCC must be registered before sealing",
         );
 
-        let errors = self.resolve_deferred_unifications();
-        self.normalize_sealed_type_graph();
-        errors
+        self.resolve_deferred_unifications()
     }
 
     fn resolve_deferred_unifications(&mut self) -> Vec<UnifyError> {
@@ -1121,13 +1119,12 @@ impl TypeAnalysisBuilder {
         self.intern_type(TypeShape::Option(inner))
     }
 
-    fn normalize_sealed_type_graph(&mut self) {
+    pub(super) fn normalize_sealed_type_graph(&mut self) {
         for _ in 0..=self.analysis.types.len() {
             let options_changed = self.redirect_redundant_options();
             self.remap_registered_type_ids();
             let duplicates_changed = self.rebuild_intern_index();
             if !options_changed && !duplicates_changed {
-                self.remap_registered_type_ids();
                 return;
             }
         }

@@ -27,8 +27,11 @@ mod spans_tests;
 
 pub(crate) use input::LowerInput;
 
-pub(crate) fn lower_semantic(input: &LowerInput<'_>) -> SemanticNfa {
-    let mut ir = NfaBuilder::build_ir(input);
+pub(crate) fn lower_semantic(
+    input: &LowerInput<'_>,
+    spans: Option<spans::SpanTable>,
+) -> SemanticNfa {
+    let mut ir = NfaBuilder::build_ir(input, spans);
     verify_constructed(&ir);
     run_verified("form_switches", &mut ir, input, form_switches);
     run_verified("eliminate_epsilons", &mut ir, input, eliminate_epsilons);
