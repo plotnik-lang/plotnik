@@ -8,7 +8,7 @@ publish = false
 [dependencies]
 cc.workspace = true
 heck = "0.5"
-tree-sitter-generate = { version = "=0.27.2", default-features = false, features = ["load"] }
+tree-sitter-generate = { version = "=0.27.3", default-features = false, features = ["load"] }
 
 [lints]
 workspace = true

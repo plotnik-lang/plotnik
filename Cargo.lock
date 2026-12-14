@@ -2219,9 +2219,9 @@ dependencies = [
 
 [[package]]
 name = "tree-sitter-generate"
-version = "0.27.2"
+version = "0.27.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2bda1e3c7d894b84a0ffef541cfc6deb08e58beed98e39bd5a5b2067ed2dbdfb"
+checksum = "7e2188e5020002189e20c9def951eed67890625e6149f1bf11ae6864b0ec8f1a"
 dependencies = [
  "bitflags",
  "dunce",
