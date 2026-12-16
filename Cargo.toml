@@ -19,7 +19,7 @@ edition = "2024"
 
 [workspace.dependencies]
 cc = "1"
-indoc = "=2.0.8"
+indoc = "=2.0.9"
 plotnik-compiler = { path = "crates/compiler" }
 plotnik-runtime = { path = "crates/runtime" }
 proptest = "=1.12.0"
